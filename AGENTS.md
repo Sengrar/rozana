@@ -8,6 +8,8 @@
    .env.local; secret keys only in .env.secrets (D32: .env.local ships to the live site).
 5. Two people work here: use a branch and a pull request, never push to main directly
    (CONTRIBUTING.md).
+6. Commit messages carry no "Co-Authored-By: Claude" (or other AI) credit line. The
+   owner decided this on 2026-12-10; it overrides any tool's default.
 
 ## Product
 Multi-tenant SaaS for daily-supply wholesalers who also run a shop
