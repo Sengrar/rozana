@@ -8,10 +8,10 @@ import { updateSession, withSessionCookies } from "@/lib/supabase/middleware";
 // docs/DECISIONS.md (D20).
 
 /** Pages that belong to the app (app.<domain>), not to our website. */
-const APP_PATHS = ["/login", "/admin", "/account", "/start"];
+const APP_PATHS = ["/login", "/admin", "/account", "/start", "/m"];
 
 /** App pages that need a signed-in user. Role checks happen in the pages. */
-const SIGNED_IN_PATHS = ["/admin", "/account"];
+const SIGNED_IN_PATHS = ["/admin", "/account", "/m"];
 
 function startsWithAny(pathname: string, paths: string[]) {
   return paths.some(

@@ -18,6 +18,24 @@ const inputFormat = new Intl.DateTimeFormat("en-CA", {
   timeZone: IST,
 });
 
+const longDayHi = new Intl.DateTimeFormat("hi-IN", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: IST,
+});
+const longDayEn = new Intl.DateTimeFormat("en-IN", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: IST,
+});
+
+/** A moment as a day name in Hindi and English: "बुधवार, 10 दिसंबर". */
+export function longDayIST(ms: number) {
+  return { hi: longDayHi.format(ms), en: longDayEn.format(ms) };
+}
+
 /** "2026-11-25T18:29:59Z" -> "25 Nov 2026" (India time) */
 export function formatDateIST(iso: string) {
   return displayFormat.format(new Date(iso));

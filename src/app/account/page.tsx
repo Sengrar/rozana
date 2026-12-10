@@ -5,10 +5,10 @@ import { Bi } from "@/components/bi";
 import { Sheet, SheetSection } from "@/components/sheet";
 import { SignOutButton } from "@/components/sign-out-button";
 import { Notice } from "@/components/ui";
-import { roleLabels } from "@/lib/auth/roles";
+import { isShopAppRole, roleLabels } from "@/lib/auth/roles";
 import { requireViewer } from "@/lib/auth/viewer";
 import { APP_NAME } from "@/lib/brand";
-import { siteUrl } from "@/lib/hosts";
+import { shopUrl, siteUrl } from "@/lib/hosts";
 
 export const metadata: Metadata = { title: "My account" };
 
@@ -41,6 +41,18 @@ export default async function AccountPage(props: PageProps<"/account">) {
               <Bi
                 hi="सुपर एडमिन वाला हिस्सा सिर्फ़ प्लेटफ़ॉर्म टीम के लिए है।"
                 en="The super admin area is only for the platform team."
+                layout="stack"
+              />
+            </Notice>
+          </SheetSection>
+        )}
+
+        {denied === "shop" && (
+          <SheetSection className="border-b border-rule">
+            <Notice>
+              <Bi
+                hi="आप उस दुकान के ऐप में नहीं जुड़े हैं। दुकान के मालिक से कहें।"
+                en="You are not part of that shop's app. Ask the shop owner."
                 layout="stack"
               />
             </Notice>
@@ -85,7 +97,21 @@ export default async function AccountPage(props: PageProps<"/account">) {
                 {viewer.memberships.map((m) => (
                   <tr key={m.tenantId} className="border-b border-rule">
                     <td className="py-2 pr-2">
-                      <span className="font-semibold">{m.tenantName}</span>
+                      {isShopAppRole(m.role) ? (
+                        <Link
+                          href={`/m/${m.tenantSlug}`}
+                          className="font-semibold text-action underline"
+                        >
+                          {m.tenantName}
+                        </Link>
+                      ) : (
+                        <a
+                          href={shopUrl(m.tenantSlug)}
+                          className="font-semibold text-action underline"
+                        >
+                          {m.tenantName}
+                        </a>
+                      )}
                       <span className="block text-sm text-ink-muted">
                         {m.tenantSlug}
                         {!m.tenantActive && " · बंद / paused"}
@@ -117,8 +143,8 @@ export default async function AccountPage(props: PageProps<"/account">) {
           {viewer.memberships.length > 0 && (
             <p className="mt-3 text-sm text-ink-muted">
               <Bi
-                hi="दुकान, डिलीवरी और ग्राहक की स्क्रीन अगले चरण (M1) में आएँगी।"
-                en="Shop, delivery and customer screens come in the next milestone (M1)."
+                hi="दुकान का नाम दबाकर उसका ऐप खोलें।"
+                en="Tap a shop's name to open it."
                 layout="stack"
               />
             </p>

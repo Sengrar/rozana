@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-11-20
+Last updated: 2026-12-10
 
 ## Done
 - Research, pricing, go-to-market proposals (docs/)
@@ -77,13 +77,34 @@ Last updated: 2026-11-20
   (branches and pull requests). CI steps rehearsed on a fresh clone without
   .env files: all passed.
 
+- M1 step 1 (built on branch feat/m1-shop-app-shell, waiting for the owner's
+  click-through): the shop app at app.<domain>/m/<shop> (D33).
+  - Tabs at the bottom with drawn icons and Hindi + English labels: Today,
+    Orders, Customers, Products, More for owners and staff; Route and More for
+    delivery boys. Shop name and role in the top bar.
+  - Today: date in Hindi and English, plan and trial days left, the 4-step
+    setup checklist (products, customers, rates, shop link), and an empty
+    "Today's orders". Orders, Customers, Products and Route say what is coming.
+  - More: who is logged in, the shop's address, other shops, My account, log out.
+  - Access (src/lib/shop-context.ts): owners, staff and delivery of that shop;
+    super admin in "support" mode; customers go to the storefront; anyone
+    else to /account with a notice. Login now lands people in their shop
+    (one shop) or a shop list (several). Admin shop page has "Open shop app".
+  - Loading and empty screens; /dev/shop-app shows the screens with sample
+    data in development only (404 live).
+  - Checked: phone size (375 px) for owner, delivery and support views;
+    signed-out redirects; lint, typecheck, npm test 11/11, Cloudflare build.
+    Not checked by Claude: the screens with a real login.
+
 ## In progress
 - M0 is built end to end. Waiting for the owner's click-through (steps 3 and 4
   locally, and login on the live site) to call M0 done.
+- M1 step 1 waiting for the owner's click-through (pull request).
 
 ## Next
-- M1, starting with the shop-owner app at app.<domain> and the installable app
-  (docs/ROADMAP.md). Needs the pilot bakery facts (docs/PILOT.md).
+- M1 step 2: installable app (PWA): app icon, add to home screen.
+- Then products (step 3), customers and price lists (step 4). Customer ordering
+  and standing orders (steps 5-6) need the pilot bakery facts (docs/PILOT.md).
 
 ## Blockers / open questions for the owner
 - Log in on the live site (https://rozana.rozana.workers.dev/login) with the
@@ -118,6 +139,8 @@ Last updated: 2026-11-20
 - Other PROPOSED items in docs/DECISIONS.md (D19-D26) need a yes or no.
 
 ## Session log (newest first)
+- 2026-12-10: M1 step 1 built: shop app shell with tabs, Today screen, support
+  mode, login routing (D33). Pull request opened.
 - 2026-11-20: M0 step 6 done: deployed to https://rozana.rozana.workers.dev and
   checked live. wrangler.jsonc now sets workers_dev on and preview_urls off.
 - 2026-11-20: Project put under git and pushed to a new public repo

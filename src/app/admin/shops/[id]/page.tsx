@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { Bi } from "@/components/bi";
 import { Sheet, SheetSection } from "@/components/sheet";
-import { Notice } from "@/components/ui";
+import { buttonClass, Notice } from "@/components/ui";
 import { roleLabels } from "@/lib/auth/roles";
 import { requirePlatformAdmin } from "@/lib/auth/viewer";
 import { formatDateIST, toDateInputIST } from "@/lib/dates";
@@ -91,6 +91,12 @@ export default async function ShopPage(props: PageProps<"/admin/shops/[id]">) {
               {shopUrl(shop.slug).replace(/^https?:\/\//, "")}
             </a>
           </p>
+          <Link
+            href={`/m/${shop.slug}`}
+            className={buttonClass("secondary", "mt-2")}
+          >
+            <Bi hi="दुकान का ऐप खोलें (सहायता)" en="Open shop app (support)" />
+          </Link>
         </SheetSection>
 
         {created === "1" && (

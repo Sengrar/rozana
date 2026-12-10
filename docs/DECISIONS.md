@@ -119,6 +119,16 @@ Add new entries at the bottom with a date and a one-line reason.
 - D32 PROPOSED 2026-11-10: The Supabase secret key lives only in .env.secrets
   (tests), never in .env.local. Reason: .env.local is copied into the live site.
 
+## Shop app (M1)
+- D33 PROPOSED 2026-12-10: Each shop's app lives at app.<domain>/m/<shop>.
+  Owners and staff get five tabs (Today, Orders, Customers, Products, More);
+  delivery boys get Route and More. After login, a person with one shop goes
+  straight into it; with several, to a shop list. A super admin can open any
+  shop's app in "support" mode to help a merchant, without being a member.
+  Customers never enter it; they are sent to the shop's storefront.
+  Reason: one installable app for all shops (D28), and support in Hindi means
+  seeing exactly what the merchant sees.
+
 ## Open decisions
 - O1 Brand name (short, Hindi, easy to say on the phone)
 - O2 Final plan prices after testing with the first five merchants
