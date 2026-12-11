@@ -4,7 +4,10 @@ import type { Message } from "@/lib/form-state";
 
 import { Bi } from "./bi";
 
-/** What a list shows when it has nothing in it yet: what will appear, and why. */
+/**
+ * What a list shows when it has nothing in it yet: what will appear, and why.
+ * Inside a Sheet, put it in a SheetSection so it stays clear of the margin.
+ */
 export function EmptyState({
   icon,
   title,
@@ -15,7 +18,7 @@ export function EmptyState({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center px-4 py-10 text-center">
+    <div className="flex flex-col items-center py-6 text-center">
       {icon && (
         <span className="mb-3 block h-10 w-10 text-rule-strong">{icon}</span>
       )}

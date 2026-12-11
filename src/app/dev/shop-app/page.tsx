@@ -1,5 +1,8 @@
 import { notFound } from "next/navigation";
 
+import { Bi } from "@/components/bi";
+import { InstallApp } from "@/components/install-app";
+import { Sheet, SheetSection } from "@/components/sheet";
 import type { ShopRole } from "@/lib/auth/roles";
 import { statusLabels, statusTone } from "@/lib/subscriptions";
 
@@ -43,6 +46,17 @@ export default async function ShopAppPreviewPage(
           trialDaysLeft: 12,
         }}
       />
+      <Sheet className="mt-4">
+        <SheetSection>
+          <h2 className="mb-2 font-bold">
+            <Bi hi="फ़ोन पर ऐप लगाएँ" en="Install on this phone" />
+          </h2>
+          <p className="mb-2 text-sm text-ink-muted">
+            (preview of the card on the More tab)
+          </p>
+          <InstallApp />
+        </SheetSection>
+      </Sheet>
     </ShopAppShell>
   );
 }
