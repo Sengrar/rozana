@@ -40,6 +40,10 @@ Welcome. Read these first, in this order:
    - http://app.localhost:3000 for the app (login, super admin)
    - `http://<shop>.localhost:3000` for a shop's storefront
 
+To check the shop app's layout without logging in, open
+http://app.localhost:3000/dev/shop-app (sample data; add `?role=delivery` or
+`?role=support`). It only works in development and is "not found" live.
+
 The shared development database already has every file in
 `supabase/migrations/` applied. Only run them yourself on your own Supabase
 project.

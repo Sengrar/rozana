@@ -5,7 +5,7 @@ import { cache } from "react";
 
 import { createClient } from "@/lib/supabase/server";
 
-import type { MemberRole } from "./roles";
+import { isShopAppRole, type MemberRole } from "./roles";
 
 export type Membership = {
   tenantId: string;
@@ -80,9 +80,22 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   };
 });
 
-/** Where a person lands after login when no other page was asked for. */
+/** The shops whose app this person can open as owner, staff or delivery. */
+export function shopAppMemberships(viewer: Viewer) {
+  return viewer.memberships.filter((m) => isShopAppRole(m.role));
+}
+
+/**
+ * Where a person lands after login when no other page was asked for:
+ * super admin to /admin; one shop straight into it; several shops to the
+ * shop list; everyone else (customers, people without a role) to /account.
+ */
 export function homePathFor(viewer: Viewer) {
-  return viewer.isPlatformAdmin ? "/admin" : "/account";
+  if (viewer.isPlatformAdmin) return "/admin";
+  const shops = shopAppMemberships(viewer);
+  if (shops.length === 1) return `/m/${shops[0].tenantSlug}`;
+  if (shops.length > 1) return "/m";
+  return "/account";
 }
 
 /** Signed-in user, or a redirect to the login page that comes back here. */
