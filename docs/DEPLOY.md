@@ -1,7 +1,7 @@
 # DEPLOY
 
 How the app goes live on Cloudflare Workers.
-Last deployed 2026-11-20 with Next.js 16.4.6, @opennextjs/cloudflare 1.20.16
+Last deployed 2026-12-11 with Next.js 16.4.6, @opennextjs/cloudflare 1.20.16
 and wrangler 4.159.0. No secrets in this file, ever.
 
 ## What runs where

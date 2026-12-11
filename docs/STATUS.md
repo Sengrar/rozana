@@ -77,8 +77,14 @@ Last updated: 2026-12-11
   (branches and pull requests). CI steps rehearsed on a fresh clone without
   .env files: all passed.
 
-- M1 step 1 (built on branch feat/m1-shop-app-shell, waiting for the owner's
-  click-through): the shop app at app.<domain>/m/<shop> (D33).
+- M1 steps 1 and 2 merged (pull requests #2 and #3) and LIVE since
+  2026-12-11 (Cloudflare version 19340fac). Checked live: the install file
+  (installable, opens at /start, 3 icons), all icons, the manifest and iPhone
+  icon links on pages, /m pages ask for login, /dev/shop-app is 404, unknown
+  shop 404; 5 loads in a row without Error 1102. Not yet checked: a real
+  login in the shop app, and installing on a phone (owner).
+
+- M1 step 1 (merged): the shop app at app.<domain>/m/<shop> (D33).
   - Tabs at the bottom with drawn icons and Hindi + English labels: Today,
     Orders, Customers, Products, More for owners and staff; Route and More for
     delivery boys. Shop name and role in the top bar.
@@ -96,9 +102,7 @@ Last updated: 2026-12-11
     signed-out redirects; lint, typecheck, npm test 11/11, Cloudflare build.
     Not checked by Claude: the screens with a real login.
 
-- M1 step 2 (built on branch feat/m1-installable-app, stacked on step 1;
-  waiting for the owner to install it on a phone after deploy): installable
-  app (D34).
+- M1 step 2 (merged): installable app (D34).
   - src/app/manifest.ts: app.<domain> (and one-address mode, so today's
     workers.dev site) installs as "Rozana" and opens at /start; a shop's
     address installs under the shop's name; the main website is not
@@ -118,9 +122,8 @@ Last updated: 2026-12-11
 ## In progress
 - M0 is built end to end. Waiting for the owner's click-through (steps 3 and 4
   locally, and login on the live site) to call M0 done.
-- M1 step 1 waiting for the owner's click-through (pull request #2).
-- M1 step 2 waiting for review (pull request #3, built on #2), then a deploy
-  and a real install on the owner's phone.
+- M1 steps 1-2 are live. Owner to try them: log in on the live site, open the
+  shop app, and install it from More on an Android phone (Chrome).
 
 ## Next
 - M1 step 3: products (database table with row-level security, list, add,
@@ -160,6 +163,8 @@ Last updated: 2026-12-11
 - Other PROPOSED items in docs/DECISIONS.md (D19-D26) need a yes or no.
 
 ## Session log (newest first)
+- 2026-12-11: Pull requests #2 and #3 merged; deployed (version 19340fac) and
+  checked live.
 - 2026-12-11: M1 step 2 built: installable app (manifest per address, icons,
   install help; D34). Pull request opened on top of step 1.
 - 2026-12-10: M1 step 1 built: shop app shell with tabs, Today screen, support
