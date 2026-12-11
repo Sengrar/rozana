@@ -128,6 +128,13 @@ Add new entries at the bottom with a date and a one-line reason.
   Customers never enter it; they are sent to the shop's storefront.
   Reason: one installable app for all shops (D28), and support in Hindi means
   seeing exactly what the merchant sees.
+- D34 PROPOSED 2026-12-11: The app installs from a web app manifest made per
+  address: app.<domain> installs the shop app (opens at /start); each
+  <shop>.<domain> installs that shop's storefront under its own name; our main
+  website is not installable. No service worker (offline cache) yet: browsers
+  no longer need one to install, and a wrong cache can show people stale
+  orders. Offline comes with the delivery screen (M2). Icons are drawn in
+  scripts/make-icons.mjs.
 
 ## Open decisions
 - O1 Brand name (short, Hindi, easy to say on the phone)

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Bi } from "@/components/bi";
 import { EmptyState } from "@/components/empty-state";
 import { IconChevronRight, IconOrders } from "@/components/icons";
+import { InstallBanner } from "@/components/install-app";
 import { Sheet, SheetSection } from "@/components/sheet";
 import type { Message } from "@/lib/form-state";
 
@@ -76,6 +77,7 @@ export function TodayView({
 
   return (
     <div className="space-y-4">
+      <InstallBanner />
       <div>
         <h1 className="text-2xl font-bold">
           <Bi hi="आज" en="Today" />
@@ -181,16 +183,18 @@ export function TodayView({
             <Bi hi="आज के ऑर्डर" en="Today's orders" />
           </h2>
         </SheetSection>
-        <EmptyState
-          icon={<IconOrders />}
-          title={{ hi: "अभी कोई ऑर्डर नहीं", en: "No orders yet" }}
-        >
-          <Bi
-            hi="ग्राहकों के ऑर्डर और रोज़ के फिक्स ऑर्डर यहाँ दिखेंगे।"
-            en="Customer orders and standing orders will show here."
-            layout="stack"
-          />
-        </EmptyState>
+        <SheetSection>
+          <EmptyState
+            icon={<IconOrders />}
+            title={{ hi: "अभी कोई ऑर्डर नहीं", en: "No orders yet" }}
+          >
+            <Bi
+              hi="ग्राहकों के ऑर्डर और रोज़ के फिक्स ऑर्डर यहाँ दिखेंगे।"
+              en="Customer orders and standing orders will show here."
+              layout="stack"
+            />
+          </EmptyState>
+        </SheetSection>
       </Sheet>
     </div>
   );

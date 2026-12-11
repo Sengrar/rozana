@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Bi } from "@/components/bi";
 import { IconChevronRight } from "@/components/icons";
+import { InstallApp } from "@/components/install-app";
 import { Sheet, SheetSection } from "@/components/sheet";
 import { SignOutButton } from "@/components/sign-out-button";
 import { buttonClass } from "@/components/ui";
@@ -59,6 +60,13 @@ export default async function MorePage(props: PageProps<"/m/[slug]/more">) {
               layout="stack"
             />
           </p>
+        </SheetSection>
+
+        <SheetSection className="border-b border-rule">
+          <h2 className="mb-2 font-bold">
+            <Bi hi="फ़ोन पर ऐप लगाएँ" en="Install on this phone" />
+          </h2>
+          <InstallApp />
         </SheetSection>
 
         {otherShops.length > 0 && (

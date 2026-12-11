@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-12-10
+Last updated: 2026-12-11
 
 ## Done
 - Research, pricing, go-to-market proposals (docs/)
@@ -96,15 +96,36 @@ Last updated: 2026-12-10
     signed-out redirects; lint, typecheck, npm test 11/11, Cloudflare build.
     Not checked by Claude: the screens with a real login.
 
+- M1 step 2 (built on branch feat/m1-installable-app, stacked on step 1;
+  waiting for the owner to install it on a phone after deploy): installable
+  app (D34).
+  - src/app/manifest.ts: app.<domain> (and one-address mode, so today's
+    workers.dev site) installs as "Rozana" and opens at /start; a shop's
+    address installs under the shop's name; the main website is not
+    installable. Icons: public/icons/app-192.png, app-512.png,
+    app-maskable-512.png and src/app/apple-icon.png, drawn by
+    scripts/make-icons.mjs (a bill-book page on ink blue).
+  - Install help: on Android Chrome a one-tap "Install" banner on Today and a
+    button on More; elsewhere step-by-step instructions (iPhone Safari, Chrome
+    menu). iPhone full-screen tags added.
+  - Fixed: empty-state text ran over the red margin line; install steps now
+    numbered like the checklist.
+  - Checked: manifest per address on the dev server and in the Cloudflare
+    build; icons 200; manifest link on pages; lint, typecheck, npm test 11/11,
+    Cloudflare build. Not checked: a real install on a phone (needs HTTPS,
+    so after deploy).
+
 ## In progress
 - M0 is built end to end. Waiting for the owner's click-through (steps 3 and 4
   locally, and login on the live site) to call M0 done.
-- M1 step 1 waiting for the owner's click-through (pull request).
+- M1 step 1 waiting for the owner's click-through (pull request #2).
+- M1 step 2 waiting for review (pull request #3, built on #2), then a deploy
+  and a real install on the owner's phone.
 
 ## Next
-- M1 step 2: installable app (PWA): app icon, add to home screen.
-- Then products (step 3), customers and price lists (step 4). Customer ordering
-  and standing orders (steps 5-6) need the pilot bakery facts (docs/PILOT.md).
+- M1 step 3: products (database table with row-level security, list, add,
+  edit). Then customers and price lists (step 4). Customer ordering and
+  standing orders (steps 5-6) need the pilot bakery facts (docs/PILOT.md).
 
 ## Blockers / open questions for the owner
 - Log in on the live site (https://rozana.rozana.workers.dev/login) with the
@@ -139,6 +160,8 @@ Last updated: 2026-12-10
 - Other PROPOSED items in docs/DECISIONS.md (D19-D26) need a yes or no.
 
 ## Session log (newest first)
+- 2026-12-11: M1 step 2 built: installable app (manifest per address, icons,
+  install help; D34). Pull request opened on top of step 1.
 - 2026-12-10: M1 step 1 built: shop app shell with tabs, Today screen, support
   mode, login routing (D33). Pull request opened.
 - 2026-11-20: M0 step 6 done: deployed to https://rozana.rozana.workers.dev and
