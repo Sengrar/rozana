@@ -119,33 +119,35 @@ Last updated: 2026-12-15
     Cloudflare build. Not checked: a real install on a phone (needs HTTPS,
     so after deploy).
 
-- M1 step 3 (built, pull request open, not live): products (D35).
+- M1 step 3 (built and tested, pull request #5 open, not live): products (D35).
   - supabase/migrations/0003_products.sql: a products table with row-level
-    security. No change to the tables or policies of 0001 and 0002. Not yet run
-    on the Supabase project (checked 2026-12-15).
+    security. No change to the tables or policies of 0001 and 0002. The owner
+    ran it on the Supabase project on 2026-12-15.
   - Products tab: a list like a rate list (name, unit), on sale and switched
     off with counts; add items one after another; change name, unit and on/off.
     Messages in Hindi and English for a missing name or unit, an item that
     already exists, and no internet (what was typed stays on the form).
   - Today: the first setup step shows a tick and the number of items. Customers
     and rates say "Soon" until their screens exist.
-  - Until 0003 is run, the Products tab names the file to run; the rest of the
-    app works as before.
+  - On a Supabase project without 0003, the Products tab names the file to run;
+    the rest of the app works.
   - Fixed: since M0, drop-downs in the super admin area jumped back to an
     older choice after an error or a save (a new shop's plan, a person's role, a
     shop's plan and status), so the next tap could save the wrong one.
   - Tests: `npm run test:db` checks what every role may do with products, in a
     local database without keys (D36). CI runs it on every pull request.
-  - Checked on 2026-12-14 and 15: 13/13 local rule tests; lint, types, format and
-    `npm run build`; on the Supabase project the 11 older isolation tests pass
-    and the 9 new ones wait for 0003. With made-up logins on a local stand-in
-    for Supabase: adding, changing, switching off, duplicates, lost internet and
-    quick repeated taps as the owner; adding and changing as super admin; which
-    pages each role can open. Not checked: the screens with a real login.
+  - Checked on 2026-12-14 and 15: `npm test` 33/33 (13 local rule tests and 20 on
+    the Supabase project, which had the same number of rows and logins before
+    and after); the app's own product queries on the Supabase project; lint,
+    types, format, `npm run build`; the Cloudflare build on GitHub. With made-up
+    logins on a local stand-in for Supabase: adding, changing, switching off,
+    duplicates, lost internet and quick repeated taps as the owner; adding and
+    changing as super admin; which pages each role can open. Not checked: the
+    screens with a real login.
 
 ## In progress
-- M1 step 3 (products): the owner runs 0003, then `npm test`, merge and deploy
-  (the deploy is blocked on the owner's PC, see Blockers).
+- M1 step 3 (products): merge pull request #5 and deploy. The deploy needs the
+  GitHub route (see Blockers). Then the owner's click-through with a real login.
 - M0 is built end to end. Waiting for the owner's click-through (steps 3 and 4
   locally, and login on the live site) to call M0 done.
 - M1 steps 1-2 are live. Owner to try them: log in on the live site, open the
@@ -157,15 +159,16 @@ Last updated: 2026-12-15
   bakery facts (docs/PILOT.md).
 
 ## Blockers / open questions for the owner
-- Run supabase/migrations/0003_products.sql in Supabase's SQL Editor, before the
-  products screens go live.
 - Deploying from the owner's PC is blocked (found 2026-12-15): Windows' Smart App
   Control stops a helper file of the Cloudflare build. Proposal: let Cloudflare
-  build from GitHub (docs/DEPLOY.md, "Deploying from GitHub").
+  build from GitHub (docs/DEPLOY.md, "Deploying from GitHub"). Connect it first,
+  then merge pull request #5: that merge is the first deploy. The deploy script
+  now stops when the Supabase settings are missing or wrong, so a forgotten
+  build variable cannot put a broken site live.
 - Until the next deploy, the live super admin screens still have the drop-down
   fault above: after an error or a save, check the plan, status and role boxes
-  before pressing the button again. Look once at each shop's plan, status and
-  people's roles.
+  before pressing the button again. Look once at each shop's plan and status.
+  (On 2026-12-15 nobody had a role in a shop, so there is no wrong role to fix.)
 - Supabase's free plan pauses a project after a week without use. On 2026-12-14
   the database did not answer, most likely for that reason, so no login could
   work; on 2026-12-15 it answered again. Use the app every few days, or move to
@@ -201,6 +204,10 @@ Last updated: 2026-12-15
 - Other PROPOSED items in docs/DECISIONS.md (D19-D26, D31-D36) need a yes or no.
 
 ## Session log (newest first)
+- 2026-12-15: The owner ran 0003 on the Supabase project; `npm test` 33/33. The
+  table was still missing after two earlier tries (cause not known), so
+  docs/DEPLOY.md now says how to run a migration and check that it arrived.
+  Deploys now stop when the Supabase settings are missing or wrong.
 - 2026-12-15: M1 step 3 built: products (0003, D35), rule tests that need no keys
   (D36), and a fix for super admin drop-downs that jumped back. Pull request
   opened. Found: the Supabase project did not answer for a while (free plan
