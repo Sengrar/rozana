@@ -1,6 +1,7 @@
 # Checks every pull request and every push to main.
-# `npm test` is not run here: it needs the Supabase secret key and the real
-# development database (see CONTRIBUTING.md).
+# `npm run test:db` checks the access rules in a throwaway local database. The
+# full `npm test` is not run here: it needs the Supabase secret key and the
+# real development database (see CONTRIBUTING.md).
 name: CI
 
 on:
@@ -17,7 +18,7 @@ concurrency:
 
 jobs:
   check:
-    name: Lint, types, format, Cloudflare build
+    name: Lint, types, format, database rules, Cloudflare build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -32,5 +33,6 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run format:check
+      - run: npm run test:db
       # The same build that `npm run cf:deploy` uploads (runs `next build` too).
       - run: npm run cf:build

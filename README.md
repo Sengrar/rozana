@@ -24,16 +24,21 @@ New to the project? Start with `CONTRIBUTING.md`.
 | `npm run typecheck`    | TypeScript check                                  |
 | `npm run format`       | Format code with Prettier                         |
 | `npm run format:check` | Check formatting without writing                  |
-| `npm test`             | Tenant isolation test (see below)                 |
+| `npm test`             | All tests (see below)                             |
+| `npm run test:db`      | Only the tests that need no keys (see below)      |
 | `npm run cf:preview`   | Build for Cloudflare and run it on port 8787      |
 | `npm run cf:deploy`    | Build for Cloudflare and go live (docs/DEPLOY.md) |
 | `npm run cf:rollback`  | Go back to the previous live version              |
 | `npm run cf:login`     | Log this computer in to Cloudflare                |
 
-`npm test` needs `SUPABASE_SECRET_KEY` in `.env.secrets`. It creates two test
-shops and two test logins (names start with `rlstest-`) in the Supabase
-project, checks that neither shop can read the other's rows, then deletes them.
-Run it against the development project, not the live one.
+`npm run test:db` applies every migration to a throwaway local database and
+checks what each role may do there. It needs no keys and no internet.
+
+`npm test` runs that and the tenant isolation test, which needs
+`SUPABASE_SECRET_KEY` in `.env.secrets`. It creates two test shops and two test
+logins (names start with `rlstest-`) in the Supabase project, checks that
+neither shop can read the other's rows, then deletes them. Run it against the
+development project, not the live one.
 
 ## Windows note
 

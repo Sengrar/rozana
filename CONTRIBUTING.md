@@ -44,9 +44,10 @@ To check the shop app's layout without logging in, open
 http://app.localhost:3000/dev/shop-app (sample data; add `?role=delivery` or
 `?role=support`). It only works in development and is "not found" live.
 
-The shared development database already has every file in
-`supabase/migrations/` applied. Only run them yourself on your own Supabase
-project.
+The owner runs the files in `supabase/migrations/` on the shared development
+database, in order, in Supabase's SQL Editor. If a screen says "Database update
+missing", ask the owner to run the file it names. Only run them yourself on
+your own Supabase project.
 
 ## Everyday workflow
 
@@ -60,21 +61,26 @@ project.
   npm run format:check
   npm test
   ```
-  `npm run format` fixes formatting. `npm test` talks to the development
-  database: it creates test shops and logins named `rlstest-...` and deletes
-  them again.
-- Push the branch and open a pull request. CI checks lint, types, formatting
-  and the Cloudflare build (it cannot run `npm test`, which needs a secret
-  key). The owner reviews and merges.
+  `npm run format` fixes formatting. `npm test` runs two kinds of tests:
+  `tests/db` checks who can do what in a throwaway local database (on its own:
+  `npm run test:db`, no keys needed), and `tests/rls` logs in to the development
+  database, where it creates test shops and logins named `rlstest-...` and
+  deletes them again.
+- Push the branch and open a pull request. CI checks lint, types, formatting,
+  `npm run test:db` and the Cloudflare build (it cannot run all of `npm test`,
+  which needs a secret key). The owner reviews and merges.
 - Update `docs/STATUS.md` in the same pull request, and `docs/DECISIONS.md`
   when something new is decided.
 
 ## Database changes
 
-- Add a new numbered file in `supabase/migrations/` (for example
-  `0003_products.sql`). Never edit a file that has already been run.
-- Every tenant table gets `tenant_id` and row-level security policies, and
-  `npm test` must keep proving that one shop cannot read another's rows.
+- Add the next numbered file in `supabase/migrations/` (for example
+  `0004_customers.sql`). Never edit a file that has already been run.
+- Every tenant table gets `tenant_id` and row-level security policies. Test
+  every role in `tests/db` (see `tests/db/products.test.ts`), and keep
+  `tests/rls` proving that one shop cannot read another's rows.
+- The owner runs the new file on the development database before the code that
+  needs it is deployed.
 - Ask the owner before changing existing tables or policies.
 - Update `src/lib/supabase/database.types.ts` to match.
 

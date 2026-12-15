@@ -1,12 +1,13 @@
 /**
- * Tenant isolation (M0 step 5).
+ * Tenant isolation (M0 step 5, products added in M1 step 3).
  *
  * Creates two shops, A and B, each with one merchant-admin login, in the
  * Supabase project named in .env.local. Then it logs in as each person with
  * the publishable key, exactly as the app does, and proves that row-level
  * security shows them their own shop and none of the other shop's tenants,
- * subscriptions or memberships rows. It also checks they cannot change the
- * other shop, and that a visitor who is not logged in sees nothing.
+ * subscriptions, memberships or products rows. It also checks they cannot
+ * change the other shop, and that a visitor who is not logged in sees nothing.
+ * tests/db covers the other roles, in a local database.
  *
  * Setup and clean-up use SUPABASE_SECRET_KEY, which bypasses row-level
  * security. They only touch what this test creates: shop subdomains and login
@@ -309,6 +310,124 @@ describe.each(pairs)("a merchant admin of shop %s", (me, other) => {
       role: "merchant_admin",
     });
     expect(join.error?.code).toBe("42501");
+  });
+});
+
+describe("products", () => {
+  const products = {} as Record<Label, string>;
+
+  beforeAll(async () => {
+    for (const label of ["A", "B"] as const) {
+      const added = await admin
+        .from("products")
+        .insert({
+          tenant_id: people[label].tenantId,
+          name_en: `RLS test item ${label}`,
+          unit: "piece",
+        })
+        .select("id")
+        .single();
+      if (added.error?.code === "PGRST205") {
+        throw new Error(
+          "The products table is missing: run supabase/migrations/0003_products.sql in Supabase's SQL Editor.",
+        );
+      }
+      if (added.error) {
+        throw new Error(`Product ${label}: ${added.error.message}`);
+      }
+      products[label] = added.data.id;
+    }
+  });
+
+  describe.each(pairs)("of shop %s's merchant admin", (me, other) => {
+    it("can be added, read and changed in its own shop", async () => {
+      const self = people[me];
+
+      const added = await self.db
+        .from("products")
+        .insert({
+          tenant_id: self.tenantId,
+          name_hi: "जाँच का माल",
+          unit: "packet",
+        })
+        .select("id")
+        .single();
+      expect(added.error).toBeNull();
+
+      const all = await self.db.from("products").select("id");
+      expect(all.error).toBeNull();
+      expect(all.data?.map((row) => row.id).sort()).toEqual(
+        [products[me], added.data?.id].sort(),
+      );
+
+      const switchedOff = await self.db
+        .from("products")
+        .update({ is_active: false })
+        .eq("id", products[me])
+        .select("is_active");
+      expect(switchedOff.error).toBeNull();
+      expect(switchedOff.data).toEqual([{ is_active: false }]);
+    });
+
+    it(`cannot be read in shop ${other}`, async () => {
+      // The row exists: the secret key, which bypasses RLS, can see it.
+      const exists = await admin
+        .from("products")
+        .select("id")
+        .eq("id", products[other]);
+      expect(exists.data).toHaveLength(1);
+
+      const byShop = await people[me].db
+        .from("products")
+        .select("id")
+        .eq("tenant_id", people[other].tenantId);
+      expect(byShop.error).toBeNull();
+      expect(byShop.data).toEqual([]);
+    });
+
+    it(`cannot be added, changed or moved to shop ${other}`, async () => {
+      const self = people[me];
+      const them = people[other];
+
+      const add = await self.db
+        .from("products")
+        .insert({ tenant_id: them.tenantId, name_en: "Planted", unit: "kg" });
+      expect(add.error?.code).toBe("42501");
+
+      const rename = await self.db
+        .from("products")
+        .update({ name_en: "changed by another shop" })
+        .eq("id", products[other])
+        .select("id");
+      expect(rename.error).toBeNull();
+      expect(rename.data).toEqual([]);
+
+      const move = await self.db
+        .from("products")
+        .update({ tenant_id: them.tenantId })
+        .eq("id", products[me]);
+      expect(move.error?.code).toBe("42501");
+
+      const unchanged = await admin
+        .from("products")
+        .select("name_en")
+        .eq("tenant_id", them.tenantId)
+        .not("name_en", "is", null);
+      expect(unchanged.data).toEqual([{ name_en: `RLS test item ${other}` }]);
+    });
+
+    it("cannot be deleted, only switched off", async () => {
+      const gone = await people[me].db
+        .from("products")
+        .delete()
+        .eq("id", products[me]);
+      expect(gone.error?.code).toBe("42501");
+    });
+  });
+
+  it("are hidden from a visitor who is not logged in", async () => {
+    const { data } = await visitor.from("products").select("id");
+    expect(data ?? []).toEqual([]);
   });
 });
 

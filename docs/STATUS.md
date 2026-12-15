@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-12-11
+Last updated: 2026-12-15
 
 ## Done
 - Research, pricing, go-to-market proposals (docs/)
@@ -77,8 +77,14 @@ Last updated: 2026-12-11
   (branches and pull requests). CI steps rehearsed on a fresh clone without
   .env files: all passed.
 
-- M1 step 1 (built on branch feat/m1-shop-app-shell, waiting for the owner's
-  click-through): the shop app at app.<domain>/m/<shop> (D33).
+- M1 steps 1 and 2 merged (pull requests #2 and #3) and LIVE since
+  2026-12-11 (Cloudflare version 19340fac). Checked live: the install file
+  (installable, opens at /start, 3 icons), all icons, the manifest and iPhone
+  icon links on pages, /m pages ask for login, /dev/shop-app is 404, unknown
+  shop 404; 5 loads in a row without Error 1102. Not yet checked: a real
+  login in the shop app, and installing on a phone (owner).
+
+- M1 step 1 (merged): the shop app at app.<domain>/m/<shop> (D33).
   - Tabs at the bottom with drawn icons and Hindi + English labels: Today,
     Orders, Customers, Products, More for owners and staff; Route and More for
     delivery boys. Shop name and role in the top bar.
@@ -96,9 +102,7 @@ Last updated: 2026-12-11
     signed-out redirects; lint, typecheck, npm test 11/11, Cloudflare build.
     Not checked by Claude: the screens with a real login.
 
-- M1 step 2 (built on branch feat/m1-installable-app, stacked on step 1;
-  waiting for the owner to install it on a phone after deploy): installable
-  app (D34).
+- M1 step 2 (merged): installable app (D34).
   - src/app/manifest.ts: app.<domain> (and one-address mode, so today's
     workers.dev site) installs as "Rozana" and opens at /start; a shop's
     address installs under the shop's name; the main website is not
@@ -115,19 +119,60 @@ Last updated: 2026-12-11
     Cloudflare build. Not checked: a real install on a phone (needs HTTPS,
     so after deploy).
 
+- M1 step 3 (built and tested, pull request #5 open, not live): products (D35).
+  - supabase/migrations/0003_products.sql: a products table with row-level
+    security. No change to the tables or policies of 0001 and 0002. The owner
+    ran it on the Supabase project on 2026-12-15.
+  - Products tab: a list like a rate list (name, unit), on sale and switched
+    off with counts; add items one after another; change name, unit and on/off.
+    Messages in Hindi and English for a missing name or unit, an item that
+    already exists, and no internet (what was typed stays on the form).
+  - Today: the first setup step shows a tick and the number of items. Customers
+    and rates say "Soon" until their screens exist.
+  - On a Supabase project without 0003, the Products tab names the file to run;
+    the rest of the app works.
+  - Fixed: since M0, drop-downs in the super admin area jumped back to an
+    older choice after an error or a save (a new shop's plan, a person's role, a
+    shop's plan and status), so the next tap could save the wrong one.
+  - Tests: `npm run test:db` checks what every role may do with products, in a
+    local database without keys (D36). CI runs it on every pull request.
+  - Checked on 2026-12-14 and 15: `npm test` 33/33 (13 local rule tests and 20 on
+    the Supabase project, which had the same number of rows and logins before
+    and after); the app's own product queries on the Supabase project; lint,
+    types, format, `npm run build`; the Cloudflare build on GitHub. With made-up
+    logins on a local stand-in for Supabase: adding, changing, switching off,
+    duplicates, lost internet and quick repeated taps as the owner; adding and
+    changing as super admin; which pages each role can open. Not checked: the
+    screens with a real login.
+
 ## In progress
+- M1 step 3 (products): merge pull request #5 and deploy. The deploy needs the
+  GitHub route (see Blockers). Then the owner's click-through with a real login.
 - M0 is built end to end. Waiting for the owner's click-through (steps 3 and 4
   locally, and login on the live site) to call M0 done.
-- M1 step 1 waiting for the owner's click-through (pull request #2).
-- M1 step 2 waiting for review (pull request #3, built on #2), then a deploy
-  and a real install on the owner's phone.
+- M1 steps 1-2 are live. Owner to try them: log in on the live site, open the
+  shop app, and install it from More on an Android phone (Chrome).
 
 ## Next
-- M1 step 3: products (database table with row-level security, list, add,
-  edit). Then customers and price lists (step 4). Customer ordering and
-  standing orders (steps 5-6) need the pilot bakery facts (docs/PILOT.md).
+- M1 step 4: customers and price lists. Product photos are their own item in the
+  roadmap. Customer ordering and standing orders (steps 5-6) need the pilot
+  bakery facts (docs/PILOT.md).
 
 ## Blockers / open questions for the owner
+- Deploying from the owner's PC is blocked (found 2026-12-15): Windows' Smart App
+  Control stops a helper file of the Cloudflare build. Proposal: let Cloudflare
+  build from GitHub (docs/DEPLOY.md, "Deploying from GitHub"). Connect it first,
+  then merge pull request #5: that merge is the first deploy. The deploy script
+  now stops when the Supabase settings are missing or wrong, so a forgotten
+  build variable cannot put a broken site live.
+- Until the next deploy, the live super admin screens still have the drop-down
+  fault above: after an error or a save, check the plan, status and role boxes
+  before pressing the button again. Look once at each shop's plan and status.
+  (On 2026-12-15 nobody had a role in a shop, so there is no wrong role to fix.)
+- Supabase's free plan pauses a project after a week without use. On 2026-12-14
+  the database did not answer, most likely for that reason, so no login could
+  work; on 2026-12-15 it answered again. Use the app every few days, or move to
+  Supabase Pro (O4).
 - Log in on the live site (https://rozana.rozana.workers.dev/login) with the
   super admin account and open /admin. Logins there are separate from
   localhost. The live site uses the development Supabase project for now.
@@ -137,8 +182,6 @@ Last updated: 2026-12-11
   decisions) is readable by anyone. Make it private before it matters:
   `gh repo edit Sengrar/rozana --visibility private --accept-visibility-change-consequences`.
 - Optional: protect main on GitHub (pull request + green CI required).
-- Run supabase/migrations/0002_admin_members.sql in Supabase's SQL Editor (needed
-  for the People section on a shop page).
 - Log in again at http://app.localhost:3000/login: logins are per address, so the
   old localhost:3000 login does not carry over.
 - Both logins looked like super admin. Check with the platform_admins query,
@@ -156,10 +199,22 @@ Last updated: 2026-12-11
   package.json scripts work around it; renaming the folder would remove it.
 - `next dev` may add a managed Next.js block to AGENTS.md when it detects a coding
   agent (set `agentRules: false` in next.config.ts to stop it).
-- Pilot bakery facts not collected yet (docs/PILOT.md). Needed before M1.
-- Other PROPOSED items in docs/DECISIONS.md (D19-D26) need a yes or no.
+- Pilot bakery facts not collected yet (docs/PILOT.md). Needed before M1 steps
+  5-6, and to confirm the unit list in D35.
+- Other PROPOSED items in docs/DECISIONS.md (D19-D26, D31-D36) need a yes or no.
 
 ## Session log (newest first)
+- 2026-12-15: The owner ran 0003 on the Supabase project; `npm test` 33/33. The
+  table was still missing after two earlier tries (cause not known), so
+  docs/DEPLOY.md now says how to run a migration and check that it arrived.
+  Deploys now stop when the Supabase settings are missing or wrong.
+- 2026-12-15: M1 step 3 built: products (0003, D35), rule tests that need no keys
+  (D36), and a fix for super admin drop-downs that jumped back. Pull request
+  opened. Found: the Supabase project did not answer for a while (free plan
+  pause, most likely), and Windows now blocks the Cloudflare build on the owner's
+  PC. 0002 is on the Supabase project.
+- 2026-12-11: Pull requests #2 and #3 merged; deployed (version 19340fac) and
+  checked live.
 - 2026-12-11: M1 step 2 built: installable app (manifest per address, icons,
   install help; D34). Pull request opened on top of step 1.
 - 2026-12-10: M1 step 1 built: shop app shell with tabs, Today screen, support

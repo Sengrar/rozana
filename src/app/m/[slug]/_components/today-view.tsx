@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Bi } from "@/components/bi";
 import { EmptyState } from "@/components/empty-state";
-import { IconChevronRight, IconOrders } from "@/components/icons";
+import { IconCheck, IconChevronRight, IconOrders } from "@/components/icons";
 import { InstallBanner } from "@/components/install-app";
 import { Sheet, SheetSection } from "@/components/sheet";
 import type { Message } from "@/lib/form-state";
@@ -18,20 +18,36 @@ export type TodaySubscription = {
 type SetupStep = {
   title: Message;
   detail: Message;
-  href: string;
+  /** Where to do it. Left out while that screen is still being built. */
+  href?: string;
+  done?: boolean;
   note?: string;
 };
 
-function setupSteps(shopSlug: string, storeAddress: string): SetupStep[] {
+function setupSteps(
+  shopSlug: string,
+  storeAddress: string,
+  productCount: number,
+): SetupStep[] {
   const base = `/m/${shopSlug}`;
   return [
     {
       title: { hi: "माल जोड़ें", en: "Add your products" },
-      detail: {
-        hi: "नाम हिंदी और अंग्रेज़ी में, इकाई और फ़ोटो",
-        en: "Names in Hindi and English, unit and photo",
-      },
+      detail:
+        productCount > 0
+          ? {
+              hi: `${productCount} आइटम जुड़ गए`,
+              en:
+                productCount === 1
+                  ? "1 item added"
+                  : `${productCount} items added`,
+            }
+          : {
+              hi: "नाम हिंदी या अंग्रेज़ी में, और इकाई",
+              en: "Name in Hindi or English, and the unit",
+            },
       href: `${base}/products`,
+      done: productCount > 0,
     },
     {
       title: { hi: "ग्राहक जोड़ें", en: "Add your customers" },
@@ -39,7 +55,6 @@ function setupSteps(shopSlug: string, storeAddress: string): SetupStep[] {
         hi: "दुकानदार और घर वाले ग्राहक",
         en: "Shops and households who buy from you",
       },
-      href: `${base}/customers`,
     },
     {
       title: { hi: "रेट तय करें", en: "Set your rates" },
@@ -47,7 +62,6 @@ function setupSteps(shopSlug: string, storeAddress: string): SetupStep[] {
         hi: "थोक और फुटकर रेट अलग-अलग",
         en: "Separate wholesale and retail rates",
       },
-      href: `${base}/products`,
     },
     {
       title: { hi: "दुकान का लिंक भेजें", en: "Share your shop link" },
@@ -61,19 +75,53 @@ function setupSteps(shopSlug: string, storeAddress: string): SetupStep[] {
   ];
 }
 
+const stepClass = "flex min-h-16 items-center gap-3 py-3 pr-3 pl-9 sm:pl-14";
+
+function StepContent({ step, number }: { step: SetupStep; number: number }) {
+  return (
+    <>
+      {step.done ? (
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-ok p-1 text-ok">
+          <IconCheck />
+          <span className="sr-only">हो गया / Done</span>
+        </span>
+      ) : (
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-rule-strong font-bold tabular-nums">
+          {number}
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">
+          <Bi hi={step.title.hi} en={step.title.en} />
+        </span>
+        <span className="block text-sm text-ink-muted">
+          <Bi hi={step.detail.hi} en={step.detail.en} layout="stack" />
+        </span>
+        {step.note && (
+          <span className="block text-sm break-all text-action">
+            {step.note}
+          </span>
+        )}
+      </span>
+    </>
+  );
+}
+
 /** The shop's home screen. Data comes in as props (see page.tsx). */
 export function TodayView({
   shopSlug,
   storeAddress,
   today,
   subscription,
+  productCount,
 }: {
   shopSlug: string;
   storeAddress: string;
   today: Message;
   subscription: TodaySubscription | null;
+  productCount: number;
 }) {
-  const steps = setupSteps(shopSlug, storeAddress);
+  const steps = setupSteps(shopSlug, storeAddress, productCount);
 
   return (
     <div className="space-y-4">
@@ -141,34 +189,24 @@ export function TodayView({
               key={step.title.en}
               className="border-b border-rule last:border-b-0"
             >
-              <Link
-                href={step.href}
-                className="flex min-h-16 items-center gap-3 py-3 pr-3 pl-9 hover:bg-paper sm:pl-14"
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-rule-strong font-bold tabular-nums">
-                  {index + 1}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">
-                    <Bi hi={step.title.hi} en={step.title.en} />
+              {step.href ? (
+                <Link
+                  href={step.href}
+                  className={`${stepClass} hover:bg-paper`}
+                >
+                  <StepContent step={step} number={index + 1} />
+                  <span className="block h-5 w-5 shrink-0 text-ink-muted">
+                    <IconChevronRight />
                   </span>
-                  <span className="block text-sm text-ink-muted">
-                    <Bi
-                      hi={step.detail.hi}
-                      en={step.detail.en}
-                      layout="stack"
-                    />
+                </Link>
+              ) : (
+                <div className={stepClass}>
+                  <StepContent step={step} number={index + 1} />
+                  <span className="shrink-0 text-right text-sm text-ink-muted">
+                    <Bi hi="जल्द" en="Soon" layout="stack" />
                   </span>
-                  {step.note && (
-                    <span className="block text-sm break-all text-action">
-                      {step.note}
-                    </span>
-                  )}
-                </span>
-                <span className="block h-5 w-5 shrink-0 text-ink-muted">
-                  <IconChevronRight />
-                </span>
-              </Link>
+                </div>
+              )}
             </li>
           ))}
         </ol>

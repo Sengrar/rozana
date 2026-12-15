@@ -1,6 +1,6 @@
 import type {
   ButtonHTMLAttributes,
-  InputHTMLAttributes,
+  ComponentProps,
   ReactNode,
   SelectHTMLAttributes,
 } from "react";
@@ -12,7 +12,7 @@ import { Bi } from "./bi";
 const controlClass =
   "block min-h-12 w-full border-2 border-rule-strong bg-sheet px-3 text-lg focus:border-action";
 
-type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
+type FieldProps = ComponentProps<"input"> & {
   id: string;
   label: ReactNode;
   hint?: ReactNode;
@@ -52,7 +52,14 @@ type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
   hint?: ReactNode;
 };
 
-/** A labelled drop-down with a large touch target. */
+/**
+ * A labelled drop-down with a large touch target.
+ *
+ * Keep the key. React resets a form after every action, and it reads a
+ * drop-down's defaultValue only when the drop-down first appears. Without the
+ * key the box silently goes back to its first answer after an error or a save,
+ * and the next tap saves the wrong plan or role.
+ */
 export function SelectField({
   id,
   label,
@@ -67,6 +74,7 @@ export function SelectField({
         {label}
       </label>
       <select
+        key={String(select.defaultValue)}
         id={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
         className={`${controlClass} ${className}`}
@@ -80,6 +88,59 @@ export function SelectField({
         </p>
       )}
     </div>
+  );
+}
+
+type Choice = { value: string; hi: string; en: string };
+
+/**
+ * One question with a few answers, each a box big enough for a thumb. They
+ * are ordinary radio buttons, so keyboards and screen readers work too.
+ */
+export function ChoiceField({
+  name,
+  legend,
+  hint,
+  choices,
+  defaultValue,
+  required,
+  className = "grid-cols-3",
+}: {
+  name: string;
+  legend: ReactNode;
+  hint?: ReactNode;
+  choices: Choice[];
+  defaultValue?: string;
+  required?: boolean;
+  /** How many boxes in a row. */
+  className?: string;
+}) {
+  return (
+    <fieldset aria-describedby={hint ? `${name}-hint` : undefined}>
+      <legend className="mb-1 font-semibold">{legend}</legend>
+      <div className={`grid gap-2 ${className}`}>
+        {choices.map(({ value, hi, en }) => (
+          <label key={value} className="relative">
+            <input
+              type="radio"
+              name={name}
+              value={value}
+              defaultChecked={value === defaultValue}
+              required={required}
+              className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            />
+            <span className="flex min-h-14 items-center justify-center border-2 border-rule-strong bg-sheet px-1 py-1 text-center peer-checked:border-action peer-checked:bg-action peer-checked:font-semibold peer-checked:text-action-ink peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action">
+              <Bi hi={hi} en={en} layout="stack" />
+            </span>
+          </label>
+        ))}
+      </div>
+      {hint && (
+        <p id={`${name}-hint`} className="mt-1 text-sm text-ink-muted">
+          {hint}
+        </p>
+      )}
+    </fieldset>
   );
 }
 
