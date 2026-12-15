@@ -52,7 +52,14 @@ type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
   hint?: ReactNode;
 };
 
-/** A labelled drop-down with a large touch target. */
+/**
+ * A labelled drop-down with a large touch target.
+ *
+ * Keep the key. React resets a form after every action, and it reads a
+ * drop-down's defaultValue only when the drop-down first appears. Without the
+ * key the box silently goes back to its first answer after an error or a save,
+ * and the next tap saves the wrong plan or role.
+ */
 export function SelectField({
   id,
   label,
@@ -67,6 +74,7 @@ export function SelectField({
         {label}
       </label>
       <select
+        key={String(select.defaultValue)}
         id={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
         className={`${controlClass} ${className}`}
