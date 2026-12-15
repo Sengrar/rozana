@@ -1,8 +1,9 @@
 # DEPLOY
 
-How the app goes live on Cloudflare Workers.
-Last deployed 2026-12-11 with Next.js 16.4.6, @opennextjs/cloudflare 1.20.16
-and wrangler 4.159.0. No secrets in this file, ever.
+How the app goes live on Cloudflare Workers: merge to `main`, and Cloudflare
+does the rest. First automatic deploy 2026-12-15 (version eab111eb) with Next.js
+16.4.6, @opennextjs/cloudflare 1.20.16 and wrangler 4.159.0. No secrets in this
+file, ever.
 
 ## What runs where
 - Cloudflare Workers runs the whole Next.js app (pages, middleware, server
@@ -32,23 +33,36 @@ When the domain is ready, see "Adding the domain" below.
    browser opens; log in and click Allow. Check with `npm run cf:whoami`.
 
 ## Deploying (every time)
-1. New file in `supabase/migrations/`? Run it first, in order, in Supabase's
-   SQL Editor. The live site uses the same Supabase project for now.
+Cloudflare builds and uploads the site after every merge to `main` (D37). That
+takes about four minutes, and no computer has to do anything.
+1. New file in `supabase/migrations/`? Run it BEFORE merging, in order, in
+   Supabase's SQL Editor. The live site uses the same Supabase project for now.
    - Open the project named in `.env.local`: the dashboard's address contains
      the same letters as `NEXT_PUBLIC_SUPABASE_URL`.
    - Paste the whole file and have nothing highlighted. The editor runs only
      highlighted text, if there is any, and still says "Success".
    - Check that it arrived: a new table shows in that project's Table Editor,
      and `npm test` passes.
-2. `npm run lint`, `npm run typecheck` and `npm test` all pass.
-3. `npm run cf:preview` builds the live version and runs it on
-   http://localhost:8787 in Cloudflare's runtime. Click through it, then stop it
-   with Ctrl+C.
-4. `npm run cf:deploy` builds again and uploads. It prints the live address.
-5. Open the live address and check `/`, `/login` and `/shop/<a shop>`.
+2. `npm run lint`, `npm run typecheck` and `npm test` all pass, and the check on
+   the pull request is green.
+3. Merge the pull request. The merge shows "Workers Builds: rozana" on GitHub:
+   green means it is live; red means the old version is still live. The build
+   log is in Cloudflare > Workers & Pages > rozana > Deployments > View build
+   history.
+4. Open the live address and check `/`, `/login` and `/shop/<a shop>`. In the
+   first minute a new script file can still answer "not found"; reload.
 
 To undo a bad deploy: `npm run cf:rollback` and pick the previous version
-(or Cloudflare dashboard > Workers & Pages > rozana > Deployments).
+(or Cloudflare dashboard > Workers & Pages > rozana > Deployments). Then revert
+the pull request as well, or the next merge brings the problem back.
+
+### From a computer instead
+Only when Cloudflare cannot build. It does not work on the owner's PC at the
+moment (see "An Application Control policy" below).
+1. `npm run cf:preview` builds the live version and runs it on
+   http://localhost:8787 in Cloudflare's runtime. Click through it, then stop it
+   with Ctrl+C.
+2. `npm run cf:deploy` builds again and uploads. It prints the live address.
 
 ### If the deploy fails
 - "Unable to resolve Cloudflare's API hostname" or "fetch failed": the internet
@@ -66,7 +80,7 @@ To undo a bad deploy: `npm run cf:rollback` and pick the previous version
   offers no exception for a single file. Do not switch Smart App Control off for
   this: it protects the whole PC. `npm run build` still works here, and the check
   on every pull request runs the full Cloudflare build on GitHub. To go live,
-  deploy from GitHub (below).
+  merge; Cloudflare builds it.
 
 ### If every login fails and shop pages show an error
 The Supabase project is probably paused. Supabase's free plan pauses a project
@@ -141,13 +155,13 @@ Supabase Pro does not pause (O4 in docs/DECISIONS.md).
 - The adapter warns that it is "not fully compatible with Windows" and suggests
   WSL. The build worked natively on 2026-11-10. If a build, or the live site,
   fails in a way `npm run dev` does not, build inside WSL, or let Cloudflare
-  build from GitHub (below).
+  build it.
 - `npx` does not work in this folder (the "&" in its name). Use the npm scripts.
 
-## Deploying from GitHub (proposed 2026-12-15, not set up or tried yet)
-Cloudflare Workers Builds builds and uploads the site itself after every merge
-to `main`, so no computer has to do it. Free plan: 3,000 build minutes a month,
-one build at a time, at most 20 minutes each.
+## How Cloudflare is connected to GitHub (since 2026-12-15)
+The owner connected it (Cloudflare Workers Builds). Free plan: 3,000 build
+minutes a month, one build at a time, at most 20 minutes each. To set it up
+again:
 1. Cloudflare dashboard > Workers & Pages > `rozana` > Settings > Builds >
    Connect. Choose GitHub, the repository Sengrar/rozana and the branch `main`.
    The name there must stay `rozana`, as in `wrangler.jsonc`.
@@ -159,7 +173,7 @@ one build at a time, at most 20 minutes each.
 4. Settings > Build > Branch control: keep "Enable Preview Builds" off. Previews
    would need their own build step, and every push to a branch would use up
    build minutes. The check on GitHub already builds every pull request.
-From then on a merge goes live by itself, so run new migrations before merging.
+Anyone who can push to `main` can now change the live site.
 
 ## Later
 - A separate Supabase project for live data, before the pilot.

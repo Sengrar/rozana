@@ -16,7 +16,8 @@ Welcome. Read these first, in this order:
   own secret key for the tests (see Setup, step 4).
 - **A login for the app**: the owner creates it in Supabase (Authentication >
   Add user) and adds it to `platform_admins` if you need the super admin area.
-- **Cloudflare**: not needed. Only the owner deploys for now (docs/DEPLOY.md).
+- **Cloudflare**: not needed. A merge to `main` goes live by itself
+  (docs/DEPLOY.md).
 
 ## Setup
 
@@ -51,7 +52,8 @@ your own Supabase project.
 
 ## Everyday workflow
 
-- `main` is what goes live. Do not push to it directly.
+- `main` is the live site: every merge goes live by itself a few minutes later
+  (docs/DEPLOY.md). Never push to it directly.
 - Start a branch for each piece of work:
   `git switch -c feat/short-name` (or `fix/...`, `docs/...`).
 - Before you push, all of these must pass:
@@ -79,8 +81,8 @@ your own Supabase project.
 - Every tenant table gets `tenant_id` and row-level security policies. Test
   every role in `tests/db` (see `tests/db/products.test.ts`), and keep
   `tests/rls` proving that one shop cannot read another's rows.
-- The owner runs the new file on the development database before the code that
-  needs it is deployed.
+- The owner runs the new file on the development database before the pull
+  request is merged, because the merge goes live by itself.
 - Ask the owner before changing existing tables or policies.
 - Update `src/lib/supabase/database.types.ts` to match.
 

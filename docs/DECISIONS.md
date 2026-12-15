@@ -118,6 +118,12 @@ Add new entries at the bottom with a date and a one-line reason.
   breaks the adapter's way of starting wrangler on Windows.
 - D32 PROPOSED 2026-11-10: The Supabase secret key lives only in .env.secrets
   (tests), never in .env.local. Reason: .env.local is copied into the live site.
+- D37 CONFIRMED 2026-12-15: The live site deploys itself. Cloudflare builds and
+  uploads every merge to `main`; the owner connected the repository. New
+  migrations are run before merging. `npm run cf:deploy` stays as a fallback and
+  stops when the Supabase settings are missing or wrong.
+  Reason: Windows blocks the build on the owner's PC, and nobody needs Cloudflare
+  access to ship a change.
 
 ## Shop app (M1)
 - D33 PROPOSED 2026-12-10: Each shop's app lives at app.<domain>/m/<shop>.

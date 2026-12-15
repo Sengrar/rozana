@@ -27,7 +27,7 @@ after each step. Items marked "(suggested)" were proposed by Claude on
 - [ ] Installable app (PWA): app icon, add to home screen, quick on slow data (D8)
 - [ ] First-run checklist for a new shop: add products, customers and prices,
       then share the store link (suggested)
-- [ ] Products: name (Hindi + English), unit, active flag (built 2026-12-15;
+- [ ] Products: name (Hindi + English), unit, active flag (live 2026-12-15;
       tick after the owner's click-through)
 - [ ] Product photos, small enough for slow data
 - [ ] Customers: name, phone, address, type (retailer / household), price list

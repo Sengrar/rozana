@@ -119,7 +119,8 @@ Last updated: 2026-12-15
     Cloudflare build. Not checked: a real install on a phone (needs HTTPS,
     so after deploy).
 
-- M1 step 3 (built and tested, pull request #5 open, not live): products (D35).
+- M1 step 3 (merged as pull request #5, LIVE since 2026-12-15, version eab111eb):
+  products (D35).
   - supabase/migrations/0003_products.sql: a products table with row-level
     security. No change to the tables or policies of 0001 and 0002. The owner
     ran it on the Supabase project on 2026-12-15.
@@ -142,12 +143,19 @@ Last updated: 2026-12-15
     types, format, `npm run build`; the Cloudflare build on GitHub. With made-up
     logins on a local stand-in for Supabase: adding, changing, switching off,
     duplicates, lost internet and quick repeated taps as the owner; adding and
-    changing as super admin; which pages each role can open. Not checked: the
-    screens with a real login.
+    changing as super admin; which pages each role can open.
+  - Checked live: home, login (5 loads in a row, no Error 1102), all shop and
+    admin pages ask for login, a real shop's storefront, unknown shop and page
+    404, /dev/shop-app 404, install file and icons, every script file loads, and
+    the secret key is in none of them. Not checked: the screens with a real login.
+
+- Deploys are automatic since 2026-12-15 (D37): the owner connected Cloudflare to
+  GitHub, and a merge to `main` is live about four minutes later. First used for
+  pull request #5.
 
 ## In progress
-- M1 step 3 (products): merge pull request #5 and deploy. The deploy needs the
-  GitHub route (see Blockers). Then the owner's click-through with a real login.
+- M1 step 3 (products) is live. Waiting for the owner's click-through with a real
+  login: open the shop, add, change and switch off a product.
 - M0 is built end to end. Waiting for the owner's click-through (steps 3 and 4
   locally, and login on the live site) to call M0 done.
 - M1 steps 1-2 are live. Owner to try them: log in on the live site, open the
@@ -159,16 +167,17 @@ Last updated: 2026-12-15
   bakery facts (docs/PILOT.md).
 
 ## Blockers / open questions for the owner
-- Deploying from the owner's PC is blocked (found 2026-12-15): Windows' Smart App
-  Control stops a helper file of the Cloudflare build. Proposal: let Cloudflare
-  build from GitHub (docs/DEPLOY.md, "Deploying from GitHub"). Connect it first,
-  then merge pull request #5: that merge is the first deploy. The deploy script
-  now stops when the Supabase settings are missing or wrong, so a forgotten
-  build variable cannot put a broken site live.
-- Until the next deploy, the live super admin screens still have the drop-down
-  fault above: after an error or a save, check the plan, status and role boxes
-  before pressing the button again. Look once at each shop's plan and status.
-  (On 2026-12-15 nobody had a role in a shop, so there is no wrong role to fix.)
+- The drop-down fault above is fixed on the live site since 2026-12-15. Look once
+  at each shop's plan and status: one may have been saved wrongly before. (On
+  2026-12-15 nobody had a role in a shop, so there is no wrong role to fix.)
+- Speed, measured from the owner's PC on 2026-12-15: the live site answers from
+  Paris (about 200 ms a trip; cloudflare.com answers from Delhi in 65 ms), while
+  the database is in Mumbai. A storefront takes 1 to 1.6 seconds to start
+  answering. Proposal: run the app next to the database, with
+  `"placement": { "region": "aws:ap-south-1" }` in wrangler.jsonc, then measure
+  again. Other internet companies may be routed better: on a phone, the letters
+  after `colo=` at https://rozana.rozana.workers.dev/cdn-cgi/trace name the city
+  (CDG is Paris, DEL Delhi, BOM Mumbai).
 - Supabase's free plan pauses a project after a week without use. On 2026-12-14
   the database did not answer, most likely for that reason, so no login could
   work; on 2026-12-15 it answered again. Use the app every few days, or move to
@@ -181,7 +190,8 @@ Last updated: 2026-12-15
 - The repository is public, so docs/ (pricing, go-to-market, research,
   decisions) is readable by anyone. Make it private before it matters:
   `gh repo edit Sengrar/rozana --visibility private --accept-visibility-change-consequences`.
-- Optional: protect main on GitHub (pull request + green CI required).
+- Protect main on GitHub (pull request + green CI required) before inviting
+  anyone: whatever reaches main now goes live by itself.
 - Log in again at http://app.localhost:3000/login: logins are per address, so the
   old localhost:3000 login does not carry over.
 - Both logins looked like super admin. Check with the platform_admins query,
@@ -204,6 +214,8 @@ Last updated: 2026-12-15
 - Other PROPOSED items in docs/DECISIONS.md (D19-D26, D31-D36) need a yes or no.
 
 ## Session log (newest first)
+- 2026-12-15: Pull request #5 merged. The owner connected Cloudflare to GitHub, so
+  that merge went live by itself (version eab111eb) and was checked live.
 - 2026-12-15: The owner ran 0003 on the Supabase project; `npm test` 33/33. The
   table was still missing after two earlier tries (cause not known), so
   docs/DEPLOY.md now says how to run a migration and check that it arrived.
