@@ -32,12 +32,14 @@ When the domain is ready, see "Adding the domain" below.
    browser opens; log in and click Allow. Check with `npm run cf:whoami`.
 
 ## Deploying (every time)
-1. `npm run lint`, `npm run typecheck` and `npm test` all pass.
-2. `npm run cf:preview` builds the live version and runs it on
+1. New file in `supabase/migrations/`? Run it first, in order, in Supabase's
+   SQL Editor. The live site uses the same Supabase project for now.
+2. `npm run lint`, `npm run typecheck` and `npm test` all pass.
+3. `npm run cf:preview` builds the live version and runs it on
    http://localhost:8787 in Cloudflare's runtime. Click through it, then stop it
    with Ctrl+C.
-3. `npm run cf:deploy` builds again and uploads. It prints the live address.
-4. Open the live address and check `/`, `/login` and `/shop/<a shop>`.
+4. `npm run cf:deploy` builds again and uploads. It prints the live address.
+5. Open the live address and check `/`, `/login` and `/shop/<a shop>`.
 
 To undo a bad deploy: `npm run cf:rollback` and pick the previous version
 (or Cloudflare dashboard > Workers & Pages > rozana > Deployments).
@@ -52,6 +54,20 @@ To undo a bad deploy: `npm run cf:rollback` and pick the previous version
   wrangler renews the login first. This happened on 2026-11-20.
 - Asked to register a workers.dev subdomain: run the deploy in a terminal where
   you can type the answer (see One-time setup).
+- "An Application Control policy has blocked this file" (ast-grep-napi): Windows'
+  Smart App Control stopped a helper file of the Cloudflare adapter. Seen on
+  2026-12-15; the same file worked for the deploy on 2026-12-11. Microsoft
+  offers no exception for a single file. Do not switch Smart App Control off for
+  this: it protects the whole PC. `npm run build` still works here, and the check
+  on every pull request runs the full Cloudflare build on GitHub. To go live,
+  deploy from GitHub (below).
+
+### If every login fails and shop pages show an error
+The Supabase project is probably paused. Supabase's free plan pauses a project
+after a week without use; `/login` still opens, but nothing that needs the
+database works. Most likely this is what happened on 2026-12-14. Open the project
+in the Supabase dashboard and press Resume project; the data comes back.
+Supabase Pro does not pause (O4 in docs/DECISIONS.md).
 
 ### What `cf:deploy` does (`scripts/cloudflare.mjs`)
 1. Refuses to build if `.env`, `.env.local` or any other `.env.*` file the build
@@ -119,8 +135,19 @@ To undo a bad deploy: `npm run cf:rollback` and pick the previous version
   build from GitHub (below).
 - `npx` does not work in this folder (the "&" in its name). Use the npm scripts.
 
+## Deploying from GitHub (proposed 2026-12-15, not set up or tried yet)
+Cloudflare Workers Builds builds and uploads the site itself after every merge
+to `main`, so no computer has to do it. Free plan: 3,000 build minutes a month,
+one build at a time, at most 20 minutes each.
+1. Cloudflare dashboard > Workers & Pages > `rozana` > Settings > Builds >
+   Connect. Choose GitHub, the repository Sengrar/rozana and the branch `main`.
+   The name there must stay `rozana`, as in `wrangler.jsonc`.
+2. Build command: empty. Deploy command: `npm run cf:deploy`.
+3. Build variables: `NEXT_PUBLIC_SUPABASE_URL` and
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, as in `.env.local`. Never the secret
+   key.
+From then on a merge goes live by itself, so run new migrations before merging.
+
 ## Later
-- Git + GitHub, then Cloudflare Workers Builds to deploy on every push to `main`.
-  Build variables there: the `NEXT_PUBLIC_` values only, never the secret key.
 - A separate Supabase project for live data, before the pilot.
 - Image resizing through Cloudflare Images, when product photos arrive (M1).

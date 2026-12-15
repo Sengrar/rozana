@@ -1,5 +1,5 @@
 /**
- * Database types, written by hand from supabase/migrations/ (0001, 0002)
+ * Database types, written by hand from supabase/migrations/ (0001 to 0003)
  * in the same shape that `supabase gen types typescript` produces.
  * Keep in sync with the migrations. Replace with generated output once the
  * Supabase CLI is set up for this project.
@@ -16,6 +16,17 @@ type MemberRole = "merchant_admin" | "merchant_staff" | "delivery" | "customer";
 type SubscriptionStatus =
   "trialing" | "active" | "past_due" | "paused" | "cancelled";
 type CouponKind = "percent_off" | "amount_off" | "extra_trial_days";
+type ProductUnit =
+  | "piece"
+  | "packet"
+  | "dozen"
+  | "kg"
+  | "litre"
+  | "crate"
+  | "tray"
+  | "can"
+  | "box"
+  | "bag";
 
 export type Database = {
   public: {
@@ -186,6 +197,50 @@ export type Database = {
         Update: { created_at?: string; user_id?: string };
         Relationships: [];
       };
+      products: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          name_en: string | null;
+          name_hi: string | null;
+          sort_order: number;
+          tenant_id: string;
+          unit: ProductUnit;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name_en?: string | null;
+          name_hi?: string | null;
+          sort_order?: number;
+          tenant_id: string;
+          unit: ProductUnit;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name_en?: string | null;
+          name_hi?: string | null;
+          sort_order?: number;
+          tenant_id?: string;
+          unit?: ProductUnit;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "products_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: false;
+            referencedRelation: "tenants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       subscriptions: {
         Row: {
           billing_cycle: string;
@@ -327,6 +382,7 @@ export type Database = {
     Enums: {
       coupon_kind: CouponKind;
       member_role: MemberRole;
+      product_unit: ProductUnit;
       subscription_status: SubscriptionStatus;
     };
     CompositeTypes: { [_ in never]: never };

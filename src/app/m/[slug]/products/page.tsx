@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 
-import { IconProducts } from "@/components/icons";
+import { Bi } from "@/components/bi";
+import { Notice } from "@/components/ui";
 import { SHOP_MANAGER_ROLES } from "@/lib/auth/roles";
+import { isProductsTableMissing, PRODUCT_COLUMNS } from "@/lib/products";
 import { requireShop } from "@/lib/shop-context";
+import { createClient } from "@/lib/supabase/server";
 
-import { TabPlaceholder } from "../_components/tab-placeholder";
+import { ProductList } from "./_components/product-list";
 
 export const metadata: Metadata = { title: "Products" };
 
@@ -12,18 +15,35 @@ export default async function ProductsPage(
   props: PageProps<"/m/[slug]/products">,
 ) {
   const { slug } = await props.params;
-  await requireShop(slug, SHOP_MANAGER_ROLES);
+  const { shop } = await requireShop(slug, SHOP_MANAGER_ROLES);
+  const { saved } = await props.searchParams;
+
+  const supabase = await createClient();
+  const { data: products, error } = await supabase
+    .from("products")
+    .select(PRODUCT_COLUMNS)
+    .eq("tenant_id", shop.id)
+    .order("sort_order")
+    .order("created_at");
+
+  if (isProductsTableMissing(error)) {
+    return (
+      <Notice>
+        <Bi
+          hi="डेटाबेस अपडेट बाकी है: Supabase के SQL Editor में supabase/migrations/0003_products.sql चलाएँ।"
+          en="Database update missing: run supabase/migrations/0003_products.sql in Supabase's SQL Editor."
+          layout="stack"
+        />
+      </Notice>
+    );
+  }
+  if (error) throw new Error(`Could not load products: ${error.message}`);
 
   return (
-    <TabPlaceholder
-      title={{ hi: "माल", en: "Products" }}
-      icon={<IconProducts />}
-      empty={{ hi: "अभी कोई माल नहीं", en: "No products yet" }}
-      detail={{
-        hi: "नाम हिंदी और अंग्रेज़ी में, इकाई (पीस, पैकेट, किलो, लीटर, क्रेट), फ़ोटो, और चालू या बंद।",
-        en: "Names in Hindi and English, unit (piece, packet, kg, litre, crate), photo, and on or off.",
-      }}
-      when={{ hi: "जल्द, M1 में", en: "Coming in M1" }}
+    <ProductList
+      shopSlug={shop.slug}
+      products={products}
+      savedId={typeof saved === "string" ? saved : undefined}
     />
   );
 }

@@ -135,6 +135,21 @@ Add new entries at the bottom with a date and a one-line reason.
   no longer need one to install, and a wrong cache can show people stale
   orders. Offline comes with the delivery screen (M2). Icons are drawn in
   scripts/make-icons.mjs.
+- D35 PROPOSED 2026-12-15: Products (migration 0003). A name in Hindi or in
+  English is enough. Units come from a fixed list: piece, packet, dozen, kg,
+  litre, crate, tray, can, box, bag. The same name may be used once per unit
+  (milk by the packet and milk by the crate are two products). A product is
+  never deleted, only switched off, so old orders and bills keep it. Owners,
+  staff and super admin can add and change; delivery can only read; customers
+  see nothing until the storefront step. Rates come with the price lists;
+  photos are their own step. The unit list is to be checked with the pilot
+  bakery (docs/PILOT.md).
+  Reason: quick to fill in on a phone, and a fixed unit list lets the packing
+  list add up quantities.
+- D36 PROPOSED 2026-12-15: Who-can-do-what is also tested in a local Postgres
+  inside the test run (`npm run test:db`, PGlite 0.6.3, development only).
+  Reason: it needs no keys, so it runs on every pull request and covers every
+  role. `npm test` still proves the isolation on the real Supabase project.
 
 ## Open decisions
 - O1 Brand name (short, Hindi, easy to say on the phone)

@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-12-11
+Last updated: 2026-12-15
 
 ## Done
 - Research, pricing, go-to-market proposals (docs/)
@@ -119,18 +119,57 @@ Last updated: 2026-12-11
     Cloudflare build. Not checked: a real install on a phone (needs HTTPS,
     so after deploy).
 
+- M1 step 3 (built, pull request open, not live): products (D35).
+  - supabase/migrations/0003_products.sql: a products table with row-level
+    security. No change to the tables or policies of 0001 and 0002. Not yet run
+    on the Supabase project (checked 2026-12-15).
+  - Products tab: a list like a rate list (name, unit), on sale and switched
+    off with counts; add items one after another; change name, unit and on/off.
+    Messages in Hindi and English for a missing name or unit, an item that
+    already exists, and no internet (what was typed stays on the form).
+  - Today: the first setup step shows a tick and the number of items. Customers
+    and rates say "Soon" until their screens exist.
+  - Until 0003 is run, the Products tab names the file to run; the rest of the
+    app works as before.
+  - Fixed: since M0, drop-downs in the super admin area jumped back to an
+    older choice after an error or a save (a new shop's plan, a person's role, a
+    shop's plan and status), so the next tap could save the wrong one.
+  - Tests: `npm run test:db` checks what every role may do with products, in a
+    local database without keys (D36). CI runs it on every pull request.
+  - Checked on 2026-12-14 and 15: 13/13 local rule tests; lint, types, format and
+    `npm run build`; on the Supabase project the 11 older isolation tests pass
+    and the 9 new ones wait for 0003. With made-up logins on a local stand-in
+    for Supabase: adding, changing, switching off, duplicates, lost internet and
+    quick repeated taps as the owner; adding and changing as super admin; which
+    pages each role can open. Not checked: the screens with a real login.
+
 ## In progress
+- M1 step 3 (products): the owner runs 0003, then `npm test`, merge and deploy
+  (the deploy is blocked on the owner's PC, see Blockers).
 - M0 is built end to end. Waiting for the owner's click-through (steps 3 and 4
   locally, and login on the live site) to call M0 done.
 - M1 steps 1-2 are live. Owner to try them: log in on the live site, open the
   shop app, and install it from More on an Android phone (Chrome).
 
 ## Next
-- M1 step 3: products (database table with row-level security, list, add,
-  edit). Then customers and price lists (step 4). Customer ordering and
-  standing orders (steps 5-6) need the pilot bakery facts (docs/PILOT.md).
+- M1 step 4: customers and price lists. Product photos are their own item in the
+  roadmap. Customer ordering and standing orders (steps 5-6) need the pilot
+  bakery facts (docs/PILOT.md).
 
 ## Blockers / open questions for the owner
+- Run supabase/migrations/0003_products.sql in Supabase's SQL Editor, before the
+  products screens go live.
+- Deploying from the owner's PC is blocked (found 2026-12-15): Windows' Smart App
+  Control stops a helper file of the Cloudflare build. Proposal: let Cloudflare
+  build from GitHub (docs/DEPLOY.md, "Deploying from GitHub").
+- Until the next deploy, the live super admin screens still have the drop-down
+  fault above: after an error or a save, check the plan, status and role boxes
+  before pressing the button again. Look once at each shop's plan, status and
+  people's roles.
+- Supabase's free plan pauses a project after a week without use. On 2026-12-14
+  the database did not answer, most likely for that reason, so no login could
+  work; on 2026-12-15 it answered again. Use the app every few days, or move to
+  Supabase Pro (O4).
 - Log in on the live site (https://rozana.rozana.workers.dev/login) with the
   super admin account and open /admin. Logins there are separate from
   localhost. The live site uses the development Supabase project for now.
@@ -140,8 +179,6 @@ Last updated: 2026-12-11
   decisions) is readable by anyone. Make it private before it matters:
   `gh repo edit Sengrar/rozana --visibility private --accept-visibility-change-consequences`.
 - Optional: protect main on GitHub (pull request + green CI required).
-- Run supabase/migrations/0002_admin_members.sql in Supabase's SQL Editor (needed
-  for the People section on a shop page).
 - Log in again at http://app.localhost:3000/login: logins are per address, so the
   old localhost:3000 login does not carry over.
 - Both logins looked like super admin. Check with the platform_admins query,
@@ -159,10 +196,16 @@ Last updated: 2026-12-11
   package.json scripts work around it; renaming the folder would remove it.
 - `next dev` may add a managed Next.js block to AGENTS.md when it detects a coding
   agent (set `agentRules: false` in next.config.ts to stop it).
-- Pilot bakery facts not collected yet (docs/PILOT.md). Needed before M1.
-- Other PROPOSED items in docs/DECISIONS.md (D19-D26) need a yes or no.
+- Pilot bakery facts not collected yet (docs/PILOT.md). Needed before M1 steps
+  5-6, and to confirm the unit list in D35.
+- Other PROPOSED items in docs/DECISIONS.md (D19-D26, D31-D36) need a yes or no.
 
 ## Session log (newest first)
+- 2026-12-15: M1 step 3 built: products (0003, D35), rule tests that need no keys
+  (D36), and a fix for super admin drop-downs that jumped back. Pull request
+  opened. Found: the Supabase project did not answer for a while (free plan
+  pause, most likely), and Windows now blocks the Cloudflare build on the owner's
+  PC. 0002 is on the Supabase project.
 - 2026-12-11: Pull requests #2 and #3 merged; deployed (version 19340fac) and
   checked live.
 - 2026-12-11: M1 step 2 built: installable app (manifest per address, icons,
