@@ -170,14 +170,20 @@ Last updated: 2026-12-15
 - The drop-down fault above is fixed on the live site since 2026-12-15. Look once
   at each shop's plan and status: one may have been saved wrongly before. (On
   2026-12-15 nobody had a role in a shop, so there is no wrong role to fix.)
-- Speed, measured from the owner's PC on 2026-12-15: the live site answers from
-  Paris (about 200 ms a trip; cloudflare.com answers from Delhi in 65 ms), while
-  the database is in Mumbai. A storefront takes 1 to 1.6 seconds to start
-  answering. Proposal: run the app next to the database, with
-  `"placement": { "region": "aws:ap-south-1" }` in wrangler.jsonc, then measure
-  again. Other internet companies may be routed better: on a phone, the letters
-  after `colo=` at https://rozana.rozana.workers.dev/cdn-cgi/trace name the city
-  (CDG is Paris, DEL Delhi, BOM Mumbai).
+- Dropped and slow page loads, measured from the owner's PC on 2026-12-15. That
+  PC's internet provider reaches our address through Paris (about 200 ms a trip),
+  but cloudflare.com through Delhi (65 ms). Our address dropped 12 of 100 loads,
+  cloudflare.com 0 of 25. A page that Cloudflare answers without running our code
+  was dropped as often as the login page (4 of 25 each), so the app is not the
+  cause. If a page does not open, reload it.
+  - Are customers affected? On a phone with mobile data, open
+    https://rozana.rozana.workers.dev/cdn-cgi/trace: the letters after `colo=`
+    name the city (CDG is Paris, DEL Delhi, BOM Mumbai).
+  - Proposal for the slow part only: the app then also runs in Paris, far from the
+    database in Mumbai, and a storefront takes 1 to 1.6 seconds to start
+    answering. `"placement": { "region": "aws:ap-south-1" }` in wrangler.jsonc
+    runs it next to the database. Measure again afterwards. It does not stop the
+    dropped loads.
 - Supabase's free plan pauses a project after a week without use. On 2026-12-14
   the database did not answer, most likely for that reason, so no login could
   work; on 2026-12-15 it answered again. Use the app every few days, or move to
