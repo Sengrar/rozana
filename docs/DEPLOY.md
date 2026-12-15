@@ -34,6 +34,12 @@ When the domain is ready, see "Adding the domain" below.
 ## Deploying (every time)
 1. New file in `supabase/migrations/`? Run it first, in order, in Supabase's
    SQL Editor. The live site uses the same Supabase project for now.
+   - Open the project named in `.env.local`: the dashboard's address contains
+     the same letters as `NEXT_PUBLIC_SUPABASE_URL`.
+   - Paste the whole file and have nothing highlighted. The editor runs only
+     highlighted text, if there is any, and still says "Success".
+   - Check that it arrived: a new table shows in that project's Table Editor,
+     and `npm test` passes.
 2. `npm run lint`, `npm run typecheck` and `npm test` all pass.
 3. `npm run cf:preview` builds the live version and runs it on
    http://localhost:8787 in Cloudflare's runtime. Click through it, then stop it
@@ -70,14 +76,17 @@ in the Supabase dashboard and press Resume project; the data comes back.
 Supabase Pro does not pause (O4 in docs/DECISIONS.md).
 
 ### What `cf:deploy` does (`scripts/cloudflare.mjs`)
-1. Refuses to build if `.env`, `.env.local` or any other `.env.*` file the build
+1. Stops if `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   is missing or wrong, or holds the secret key. The build itself does not
+   notice, and nobody could log in on that site.
+2. Refuses to build if `.env`, `.env.local` or any other `.env.*` file the build
    reads holds a secret. The adapter copies all values from those files into
    the uploaded site.
-2. Builds with the adapter (`opennextjs-cloudflare build`). The main domain
+3. Builds with the adapter (`opennextjs-cloudflare build`). The main domain
    comes from `package.json` (`rootDomain`; empty becomes "none", meaning one
    address), not from `.env.local` (which says `localhost:3000`).
-3. Checks every build file for the secret key from `.env.secrets`.
-4. Runs `wrangler deploy` itself, with `OPEN_NEXT_DEPLOY=true`. The adapter's
+4. Checks every build file for the secret key from `.env.secrets`.
+5. Runs `wrangler deploy` itself, with `OPEN_NEXT_DEPLOY=true`. The adapter's
    own deploy command starts wrangler through npm's Windows shims, which this
    folder's "&" breaks.
 
@@ -145,7 +154,11 @@ one build at a time, at most 20 minutes each.
 2. Build command: empty. Deploy command: `npm run cf:deploy`.
 3. Build variables: `NEXT_PUBLIC_SUPABASE_URL` and
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, as in `.env.local`. Never the secret
-   key.
+   key. If one is missing or wrong, the deploy stops and the live site stays as
+   it is.
+4. Settings > Build > Branch control: keep "Enable Preview Builds" off. Previews
+   would need their own build step, and every push to a branch would use up
+   build minutes. The check on GitHub already builds every pull request.
 From then on a merge goes live by itself, so run new migrations before merging.
 
 ## Later

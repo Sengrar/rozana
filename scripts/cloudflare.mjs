@@ -20,6 +20,8 @@
  *    The adapter starts wrangler through them, so this script starts wrangler
  *    with `node` directly, and sets OPEN_NEXT_DEPLOY so that `wrangler deploy`
  *    does not hand the deploy back to the adapter.
+ * 4. The build succeeds without the Supabase settings, but nobody could log in
+ *    on that site. This script stops a deploy when they are missing or wrong.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -38,6 +40,14 @@ const BUILD_ENV_FILES = [
   ".env.development.local",
   ".env.test",
   ".env.test.local",
+];
+
+/** The env files the live build takes its settings from, strongest first. */
+const LIVE_ENV_FILES = [
+  ".env.production.local",
+  ".env.local",
+  ".env.production",
+  ".env",
 ];
 
 /** Settings for every wrangler run started from here. */
@@ -96,6 +106,45 @@ function checkBuildEnvFiles() {
         );
       }
     }
+  }
+}
+
+/** What the build will use for a setting: the environment beats the files. */
+function liveSetting(name) {
+  if (process.env[name] !== undefined) return process.env[name].trim();
+  for (const file of LIVE_ENV_FILES) {
+    if (!existsSync(file)) continue;
+    const entry = readEnvFile(file).findLast((item) => item.name === name);
+    if (entry) return entry.value;
+  }
+  return "";
+}
+
+/**
+ * Stop before putting a site live that cannot reach Supabase. The key check also
+ * keeps the secret key out of the public setting: every visitor's browser gets
+ * that value. Never prints what it found.
+ */
+function checkLiveSettings() {
+  const where =
+    "  On a computer it comes from .env.local. When Cloudflare builds from GitHub,\n" +
+    "  it comes from the build variables in Cloudflare (docs/DEPLOY.md).";
+
+  const url = liveSetting("NEXT_PUBLIC_SUPABASE_URL");
+  if (!url.startsWith("https://") || !URL.canParse(url)) {
+    fail(
+      "NEXT_PUBLIC_SUPABASE_URL is missing, or is not an https:// address.\n" +
+        where,
+    );
+  }
+
+  const key = liveSetting("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
+  if (!/^sb_publishable_[\w-]{20,}$/.test(key)) {
+    fail(
+      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is missing, or is not the publishable\n" +
+        "  key (it starts with sb_publishable_). Never put the secret key there:\n" +
+        `  every visitor's browser would get it.\n${where}`,
+    );
   }
 }
 
@@ -168,6 +217,7 @@ switch (command) {
     runNode([WRANGLER, "dev", "--port", "8787"], WRANGLER_ENV);
     break;
   case "deploy":
+    checkLiveSettings();
     build();
     runNode([WRANGLER, "deploy"], {
       ...WRANGLER_ENV,
