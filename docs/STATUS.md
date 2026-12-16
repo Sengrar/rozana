@@ -149,12 +149,12 @@ Last updated: 2026-12-16
     404, /dev/shop-app 404, install file and icons, every script file loads, and
     the secret key is in none of them. Not checked: the screens with a real login.
 
-- M1 step 4 (built and tested on a local copy; pull request open, NOT live yet):
-  customers (D38) and rate lists (D39).
+- M1 step 4 (built and tested; pull request #7 open, NOT live yet): customers (D38)
+  and rate lists (D39).
   - supabase/migrations/0004_customers_and_rates.sql: tables customers,
     price_lists and price_list_items, with row-level security, and two functions.
-    No change to the tables or policies of 0001 to 0003. NOT RUN yet on the
-    Supabase project; run it before merging.
+    No change to the tables or policies of 0001 to 0003. The owner ran it on the
+    Supabase project on 2026-12-16.
   - Customers tab: shops, households and switched-off customers, with counts;
     search by name, address or number (from 8 customers up); add one after
     another; change; call and WhatsApp buttons. Choosing shop or household picks
@@ -170,22 +170,23 @@ Last updated: 2026-12-16
     customer of the same kind; a save whose answer got lost could lead to the same
     customer twice; rates typed before the page's script had arrived looked saved
     but were not.
-  - Checked: `npm run test:db` 106/106, and 24 ways of weakening 0004 were all
-    caught by the tests; the isolation tests against a local stand-in for Supabase
-    (33/33); with made-up logins there: adding, changing, duplicates, lost
+  - Checked: `npm test` 139/139 (106 local, 33 on the Supabase project, which had
+    the same rows and logins before and after); 24 ways of weakening 0004 were all
+    caught by the tests; the app's own requests on the Supabase project. With
+    made-up logins on a local stand-in for Supabase: adding, changing, duplicates, lost
     internet, old screens, every role, a database without 0004, 1,201 customers and
     150 items; phones 320 and 375 px wide; lint, types, format, `npm run build`.
     About 10 KB per page for 60 customers or 40 items.
-  - Not checked: the real Supabase project (after 0004 is run), a real phone and
-    its number keyboard, and the live site.
+  - Not checked: the screens with a real login, a real phone and its number
+    keyboard, and the live site.
 
 - Deploys are automatic since 2026-12-15 (D37): the owner connected Cloudflare to
   GitHub, and a merge to `main` is live about four minutes later. First used for
   pull request #5.
 
 ## In progress
-- M1 step 4 (customers and rates): the owner runs 0004, then `npm test`, then the
-  merge, which goes live by itself. Then the owner's click-through.
+- M1 step 4 (customers and rates): waiting for the owner's OK to merge pull request
+  #7, which goes live by itself. Then the owner's click-through.
 - M1 step 3 (products) is live. Waiting for the owner's click-through with a real
   login: open the shop, add, change and switch off a product.
 - M0 is built end to end. Waiting for the owner's click-through (steps 3 and 4
@@ -199,8 +200,6 @@ Last updated: 2026-12-16
   item in the roadmap and can go first.
 
 ## Blockers / open questions for the owner
-- Run supabase/migrations/0004_customers_and_rates.sql on the Supabase project
-  (docs/DEPLOY.md, step 1) before merging the step 4 pull request.
 - The owner's shop is on the Starter plan, so it shows one rate column. To try
   wholesale and retail, change its plan to Growth in the super admin area.
 - The number of customers per plan (100 on Starter) is not enforced yet; the
@@ -260,7 +259,7 @@ Last updated: 2026-12-16
 
 ## Session log (newest first)
 - 2026-12-16: M1 step 4 built: customers and rate lists (0004, D38, D39). Pull
-  request opened. 0004 is not on the Supabase project yet.
+  request #7 opened. The owner ran 0004 on the Supabase project; `npm test` 139/139.
 - 2026-12-15: Pull request #5 merged. The owner connected Cloudflare to GitHub, so
   that merge went live by itself (version eab111eb) and was checked live.
 - 2026-12-15: The owner ran 0003 on the Supabase project; `npm test` 33/33. The
