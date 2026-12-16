@@ -35,15 +35,6 @@ export function isProductUnit(value: string): value is ProductUnit {
 /** Longest name, in characters. Same limit as the checks in 0003. */
 export const PRODUCT_NAME_MAX = 80;
 
-/**
- * Tidies a typed name so the same name is always stored the same way: single
- * spaces, and one spelling for letters that Unicode can write in two ways
- * (ज़ as one character or as ज plus a dot).
- */
-export function tidyName(value: string) {
-  return value.normalize("NFC").replace(/\s+/g, " ").trim();
-}
-
 /** A product's name for a Hindi and an English sentence. */
 export function productName(
   product: Pick<Product, "name_hi" | "name_en">,
@@ -52,9 +43,4 @@ export function productName(
     product.name_hi ?? product.name_en ?? "",
     product.name_en ?? product.name_hi ?? "",
   );
-}
-
-/** True when the 0003 migration has not been run on this database yet. */
-export function isProductsTableMissing(error: { code: string } | null) {
-  return error?.code === "PGRST205" || error?.code === "42P01";
 }

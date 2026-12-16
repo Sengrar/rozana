@@ -6,14 +6,14 @@ import { redirect } from "next/navigation";
 import { SHOP_MANAGER_ROLES } from "@/lib/auth/roles";
 import { message, type FormState, type Message } from "@/lib/form-state";
 import {
-  isProductsTableMissing,
-  isProductUnit,
-  PRODUCT_NAME_MAX,
-  productName,
-  tidyName,
-} from "@/lib/products";
+  isMigrationMissing,
+  migrationMissing,
+  PRODUCTS_MIGRATION,
+} from "@/lib/migrations";
+import { isProductUnit, PRODUCT_NAME_MAX, productName } from "@/lib/products";
 import { requireShop } from "@/lib/shop-context";
 import { createClient } from "@/lib/supabase/server";
+import { tidyText } from "@/lib/text";
 import { isUuid } from "@/lib/validation";
 
 // Each action checks the person's role in the shop again, and takes the shop
@@ -25,8 +25,8 @@ function field(formData: FormData, name: string) {
 
 /** Reads and checks the name and unit fields shared by add and edit. */
 function readProduct(formData: FormData) {
-  const nameHi = tidyName(field(formData, "name_hi"));
-  const nameEn = tidyName(field(formData, "name_en"));
+  const nameHi = tidyText(field(formData, "name_hi"));
+  const nameEn = tidyText(field(formData, "name_en"));
   const unit = field(formData, "unit");
   const values = { name_hi: nameHi, name_en: nameEn, unit };
 
@@ -74,12 +74,7 @@ function explain(error: { code: string; message: string }): Message {
       "You are not allowed to change this shop's products.",
     );
   }
-  if (isProductsTableMissing(error)) {
-    return message(
-      "डेटाबेस अपडेट बाकी है: supabase/migrations/0003_products.sql चलाएँ।",
-      "Database update missing: run supabase/migrations/0003_products.sql.",
-    );
-  }
+  if (isMigrationMissing(error)) return migrationMissing(PRODUCTS_MIGRATION);
   return message(
     `सेव नहीं हुआ: ${error.message}`,
     `Could not save: ${error.message}`,

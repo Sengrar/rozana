@@ -27,12 +27,13 @@ New to the project? Start with `CONTRIBUTING.md`.
 | `npm test`             | All tests (see below)                             |
 | `npm run test:db`      | Only the tests that need no keys (see below)      |
 | `npm run cf:preview`   | Build for Cloudflare and run it on port 8787      |
-| `npm run cf:deploy`    | Build for Cloudflare and go live (docs/DEPLOY.md) |
+| `npm run cf:deploy`    | Go live from this computer (docs/DEPLOY.md first) |
 | `npm run cf:rollback`  | Go back to the previous live version              |
 | `npm run cf:login`     | Log this computer in to Cloudflare                |
 
 `npm run test:db` applies every migration to a throwaway local database and
-checks what each role may do there. It needs no keys and no internet.
+checks what each role may do there, and checks how typed rates and mobile
+numbers are read. It needs no keys and no internet.
 
 `npm test` runs that and the tenant isolation test, which needs
 `SUPABASE_SECRET_KEY` in `.env.secrets`. It creates two test shops and two test

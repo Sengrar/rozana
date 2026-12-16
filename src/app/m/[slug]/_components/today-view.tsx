@@ -15,11 +15,17 @@ export type TodaySubscription = {
   trialDaysLeft: number | null;
 };
 
+/** How far the shop is with its setup. Counts only what is switched on. */
+export type SetupCounts = {
+  products: number;
+  productsWithRate: number;
+  customers: number;
+};
+
 type SetupStep = {
   title: Message;
   detail: Message;
-  /** Where to do it. Left out while that screen is still being built. */
-  href?: string;
+  href: string;
   done?: boolean;
   note?: string;
 };
@@ -27,41 +33,57 @@ type SetupStep = {
 function setupSteps(
   shopSlug: string,
   storeAddress: string,
-  productCount: number,
+  { products, productsWithRate, customers }: SetupCounts,
 ): SetupStep[] {
   const base = `/m/${shopSlug}`;
   return [
     {
       title: { hi: "माल जोड़ें", en: "Add your products" },
       detail:
-        productCount > 0
+        products > 0
           ? {
-              hi: `${productCount} आइटम जुड़ गए`,
-              en:
-                productCount === 1
-                  ? "1 item added"
-                  : `${productCount} items added`,
+              hi: `${products} आइटम जुड़ गए`,
+              en: products === 1 ? "1 item added" : `${products} items added`,
             }
           : {
               hi: "नाम हिंदी या अंग्रेज़ी में, और इकाई",
               en: "Name in Hindi or English, and the unit",
             },
       href: `${base}/products`,
-      done: productCount > 0,
+      done: products > 0,
     },
     {
       title: { hi: "ग्राहक जोड़ें", en: "Add your customers" },
-      detail: {
-        hi: "दुकानदार और घर वाले ग्राहक",
-        en: "Shops and households who buy from you",
-      },
+      detail:
+        customers > 0
+          ? {
+              hi: `${customers} ग्राहक जुड़ गए`,
+              en:
+                customers === 1
+                  ? "1 customer added"
+                  : `${customers} customers added`,
+            }
+          : {
+              hi: "दुकानदार और घर वाले ग्राहक",
+              en: "Shops and households who buy from you",
+            },
+      href: `${base}/customers`,
+      done: customers > 0,
     },
     {
       title: { hi: "रेट तय करें", en: "Set your rates" },
-      detail: {
-        hi: "थोक और फुटकर रेट अलग-अलग",
-        en: "Separate wholesale and retail rates",
-      },
+      detail:
+        productsWithRate > 0
+          ? {
+              hi: `${products} में से ${productsWithRate} माल के रेट भरे`,
+              en: `${productsWithRate} of ${products} items have a rate`,
+            }
+          : {
+              hi: "सारे माल के रेट एक ही पन्ने पर",
+              en: "Every item's rate on one page",
+            },
+      href: `${base}/products/rates`,
+      done: products > 0 && productsWithRate === products,
     },
     {
       title: { hi: "दुकान का लिंक भेजें", en: "Share your shop link" },
@@ -74,8 +96,6 @@ function setupSteps(
     },
   ];
 }
-
-const stepClass = "flex min-h-16 items-center gap-3 py-3 pr-3 pl-9 sm:pl-14";
 
 function StepContent({ step, number }: { step: SetupStep; number: number }) {
   return (
@@ -113,15 +133,15 @@ export function TodayView({
   storeAddress,
   today,
   subscription,
-  productCount,
+  setup,
 }: {
   shopSlug: string;
   storeAddress: string;
   today: Message;
   subscription: TodaySubscription | null;
-  productCount: number;
+  setup: SetupCounts;
 }) {
-  const steps = setupSteps(shopSlug, storeAddress, productCount);
+  const steps = setupSteps(shopSlug, storeAddress, setup);
 
   return (
     <div className="space-y-4">
@@ -189,24 +209,15 @@ export function TodayView({
               key={step.title.en}
               className="border-b border-rule last:border-b-0"
             >
-              {step.href ? (
-                <Link
-                  href={step.href}
-                  className={`${stepClass} hover:bg-paper`}
-                >
-                  <StepContent step={step} number={index + 1} />
-                  <span className="block h-5 w-5 shrink-0 text-ink-muted">
-                    <IconChevronRight />
-                  </span>
-                </Link>
-              ) : (
-                <div className={stepClass}>
-                  <StepContent step={step} number={index + 1} />
-                  <span className="shrink-0 text-right text-sm text-ink-muted">
-                    <Bi hi="जल्द" en="Soon" layout="stack" />
-                  </span>
-                </div>
-              )}
+              <Link
+                href={step.href}
+                className="flex min-h-16 items-center gap-3 py-3 pr-3 pl-9 hover:bg-paper sm:pl-14"
+              >
+                <StepContent step={step} number={index + 1} />
+                <span className="block h-5 w-5 shrink-0 text-ink-muted">
+                  <IconChevronRight />
+                </span>
+              </Link>
             </li>
           ))}
         </ol>

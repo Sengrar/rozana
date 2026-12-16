@@ -46,6 +46,41 @@ export function Field({
   );
 }
 
+type TextAreaFieldProps = ComponentProps<"textarea"> & {
+  id: string;
+  label: ReactNode;
+  hint?: ReactNode;
+};
+
+/** A labelled text box for longer answers, such as an address. */
+export function TextAreaField({
+  id,
+  label,
+  hint,
+  className = "",
+  ...textarea
+}: TextAreaFieldProps) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 block font-semibold">
+        {label}
+      </label>
+      <textarea
+        id={id}
+        rows={2}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        className={`${controlClass} py-2 leading-snug ${className}`}
+        {...textarea}
+      />
+      {hint && (
+        <p id={`${id}-hint`} className="mt-1 text-sm text-ink-muted">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}
+
 type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
   id: string;
   label: ReactNode;

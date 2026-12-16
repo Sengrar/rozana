@@ -14,7 +14,7 @@
     "format": "node node_modules/prettier/bin/prettier.cjs --write .",
     "format:check": "node node_modules/prettier/bin/prettier.cjs --check .",
     "test": "node node_modules/vitest/vitest.mjs run",
-    "test:db": "node node_modules/vitest/vitest.mjs run tests/db",
+    "test:db": "node node_modules/vitest/vitest.mjs run tests/db tests/lib",
     "cf:login": "node scripts/cloudflare.mjs login",
     "cf:whoami": "node scripts/cloudflare.mjs whoami",
     "cf:build": "node scripts/cloudflare.mjs build",

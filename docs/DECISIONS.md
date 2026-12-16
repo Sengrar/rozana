@@ -118,6 +118,12 @@ Add new entries at the bottom with a date and a one-line reason.
   breaks the adapter's way of starting wrangler on Windows.
 - D32 PROPOSED 2026-11-10: The Supabase secret key lives only in .env.secrets
   (tests), never in .env.local. Reason: .env.local is copied into the live site.
+- D37 CONFIRMED 2026-12-15: The live site deploys itself. Cloudflare builds and
+  uploads every merge to `main`; the owner connected the repository. New
+  migrations are run before merging. `npm run cf:deploy` stays as a fallback and
+  stops when the Supabase settings are missing or wrong.
+  Reason: Windows blocks the build on the owner's PC, and nobody needs Cloudflare
+  access to ship a change.
 
 ## Shop app (M1)
 - D33 PROPOSED 2026-12-10: Each shop's app lives at app.<domain>/m/<shop>.
@@ -150,6 +156,25 @@ Add new entries at the bottom with a date and a one-line reason.
   inside the test run (`npm run test:db`, PGlite 0.6.3, development only).
   Reason: it needs no keys, so it runs on every pull request and covers every
   role. `npm test` still proves the isolation on the real Supabase project.
+- D38 PROPOSED 2026-12-16: Customers (migration 0004). One name, in any language;
+  mobile number and address can be left empty. Each customer is a shop or a
+  household, and is on one rate list. Within a shop a mobile number belongs to one
+  customer; two customers without a number must differ in name or address. Like
+  products they are switched off, never deleted. Only owners, staff and super
+  admin see them; the delivery screen and the storefront will open just what those
+  people need.
+  Reason: quick to copy from a register, and the same person entered twice would
+  split the khata.
+- D39 PROPOSED 2026-12-16: Rates (migration 0004). A rate is for one unit of a
+  product and can be left empty. Every shop has one rate list; plans with the
+  "price_lists" feature (Growth, Pro) have two, wholesale and retail. A new shop
+  customer starts on wholesale and a household on retail, and the merchant can
+  change it. A list stays when the plan changes. The rate list saves only the boxes
+  that were changed, and refuses an unclear rate such as "52,50" instead of
+  guessing. Special rates for single customers are not built: ask the pilot bakery
+  first (docs/PILOT.md). The tables allow more lists later.
+  Reason: PRICING.md sells separate lists from Growth up, and rates change often, so
+  they must be quick and hard to get wrong.
 
 ## Open decisions
 - O1 Brand name (short, Hindi, easy to say on the phone)

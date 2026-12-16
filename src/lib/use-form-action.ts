@@ -16,24 +16,33 @@ const notSaved = message(
 );
 
 /**
- * useActionState for a form that merchants fill in on a weak connection: if
- * the request fails on the way, the form stays, with what was typed, instead
- * of the whole page turning into an error.
+ * Runs a save. If the request fails on the way, the answer is an error message
+ * (with what was `typed`) instead of the whole page turning into an error.
+ */
+export async function saveOrExplain(
+  save: () => Promise<FormState>,
+  typed?: FormData,
+): Promise<FormState> {
+  try {
+    return await save();
+  } catch (error) {
+    unstable_rethrow(error); // a redirect after saving is not a failure
+    const values: Record<string, string> = {};
+    for (const [name, value] of typed ?? []) {
+      if (typeof value === "string") values[name] = value;
+    }
+    return { status: "error", message: notSaved, values };
+  }
+}
+
+/**
+ * useActionState for a form that merchants fill in on a weak connection: the
+ * form stays, with what was typed, when the request is lost.
  */
 export function useFormAction(action: FormAction) {
   return useActionState(
-    async (previous: FormState, formData: FormData): Promise<FormState> => {
-      try {
-        return await action(previous, formData);
-      } catch (error) {
-        unstable_rethrow(error); // a redirect after saving is not a failure
-        const values: Record<string, string> = {};
-        for (const [name, value] of formData) {
-          if (typeof value === "string") values[name] = value;
-        }
-        return { status: "error", message: notSaved, values };
-      }
-    },
+    (previous: FormState, formData: FormData) =>
+      saveOrExplain(() => action(previous, formData), formData),
     idleState,
   );
 }

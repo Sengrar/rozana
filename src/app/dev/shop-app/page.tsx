@@ -4,7 +4,9 @@ import { Bi } from "@/components/bi";
 import { InstallApp } from "@/components/install-app";
 import { Sheet, SheetSection } from "@/components/sheet";
 import type { ShopRole } from "@/lib/auth/roles";
+import type { Customer } from "@/lib/customers";
 import type { Product } from "@/lib/products";
+import type { PriceList, RatedProduct } from "@/lib/rates";
 import { statusLabels, statusTone } from "@/lib/subscriptions";
 
 import {
@@ -12,8 +14,11 @@ import {
   shopNavItems,
 } from "../../m/[slug]/_components/shop-app-shell";
 import { TodayView } from "../../m/[slug]/_components/today-view";
+import { CustomerList } from "../../m/[slug]/customers/_components/customer-list";
+import { CustomerPage } from "../../m/[slug]/customers/_components/customer-page";
 import { ProductList } from "../../m/[slug]/products/_components/product-list";
 import { ProductPage } from "../../m/[slug]/products/_components/product-page";
+import { RatePage } from "../../m/[slug]/products/rates/_components/rate-page";
 
 const SHOP = "sample-shop";
 
@@ -39,6 +44,60 @@ const sampleProducts: Product[] = [
   is_active,
 })) as Product[];
 
+const wholesale: PriceList = { id: "list-1", kind: "wholesale" };
+const retail: PriceList = { id: "list-2", kind: "retail" };
+const bothLists = [wholesale, retail];
+
+const sampleRates = [
+  [4000, 4500],
+  [3200, 3600],
+  [2750, 2900],
+  [64000, null],
+  [38000, 42000],
+  [null, null],
+  [125050, 140000],
+];
+const ratedProducts: RatedProduct[] = sampleProducts
+  .filter((product) => product.is_active)
+  .map((product, index) => ({
+    ...product,
+    rates: bothLists.map((list, column) => ({
+      price_list_id: list.id,
+      rate_paise: sampleRates[index][column],
+    })),
+  }));
+
+const sampleCustomers: Customer[] = [
+  [
+    "शर्मा किराना स्टोर",
+    "9876543210",
+    "मेन मार्केट, बस स्टैंड के पास",
+    true,
+    true,
+  ],
+  ["Verma General Store", "9812345678", "Gandhi Chowk", true, true],
+  [
+    "न्यू अन्नपूर्णा स्वीट्स एंड बेकरी (गुप्ता जी, पुरानी सब्ज़ी मंडी वाले)",
+    null,
+    "दुकान नंबर 14, पुरानी सब्ज़ी मंडी, हनुमान मंदिर के सामने, वार्ड 7",
+    true,
+    true,
+  ],
+  ["रमेश चाय वाले", "9123456780", null, true, true],
+  ["Balaji Tea Stall", null, null, true, true],
+  ["सुनीता जी", "9898989898", "गली 4, शिव कॉलोनी", true, false],
+  ["Mrs. D'Souza", "9765432109", "Flat 302, Sai Residency", true, false],
+  ["पुराने ग्राहक", "9000000001", "Station Road", false, true],
+].map(([name, phone, address, is_active, shop], index) => ({
+  id: `00000000-0000-4000-8000-0000000001${index}0`,
+  name,
+  phone,
+  address,
+  is_active,
+  type: shop ? "retailer" : "household",
+  price_list_id: shop ? wholesale.id : retail.id,
+})) as Customer[];
+
 function Screen({ name }: { name: string | string[] | undefined }) {
   switch (name) {
     case "products":
@@ -55,6 +114,43 @@ function Screen({ name }: { name: string | string[] | undefined }) {
       return <ProductPage shopSlug={SHOP} />;
     case "product-edit":
       return <ProductPage shopSlug={SHOP} product={sampleProducts[2]} />;
+    case "customers":
+      return (
+        <CustomerList
+          shopSlug={SHOP}
+          customers={sampleCustomers}
+          lists={bothLists}
+          savedId={sampleCustomers[0].id}
+        />
+      );
+    case "customers-empty":
+      return <CustomerList shopSlug={SHOP} customers={[]} lists={bothLists} />;
+    case "customer-new":
+      return <CustomerPage shopSlug={SHOP} lists={bothLists} />;
+    case "customer-new-one-rate":
+      return <CustomerPage shopSlug={SHOP} lists={[wholesale]} />;
+    case "customer-edit":
+      return (
+        <CustomerPage
+          shopSlug={SHOP}
+          lists={bothLists}
+          customer={sampleCustomers[0]}
+        />
+      );
+    case "rates":
+      return (
+        <RatePage shopSlug={SHOP} lists={bothLists} products={ratedProducts} />
+      );
+    case "rates-one-list":
+      return (
+        <RatePage
+          shopSlug={SHOP}
+          lists={[wholesale]}
+          products={ratedProducts}
+        />
+      );
+    case "rates-empty":
+      return <RatePage shopSlug={SHOP} lists={bothLists} products={[]} />;
     default:
       return (
         <>
@@ -68,7 +164,11 @@ function Screen({ name }: { name: string | string[] | undefined }) {
               statusTone: statusTone.trialing,
               trialDaysLeft: 12,
             }}
-            productCount={name === "today-started" ? sampleProducts.length : 0}
+            setup={
+              name === "today-started"
+                ? { products: 7, productsWithRate: 6, customers: 7 }
+                : { products: 0, productsWithRate: 0, customers: 0 }
+            }
           />
           <Sheet className="mt-4">
             <SheetSection>
@@ -90,7 +190,9 @@ function Screen({ name }: { name: string | string[] | undefined }) {
  * Development only: the shop app's screens with sample data, so the layout can
  * be checked at phone size without logging in. Returns 404 in production.
  *   ?role=delivery or support    the other tab bars
- *   ?screen=today-started, products, products-empty, product-new, product-edit
+ *   ?screen=today-started, products, products-empty, product-new, product-edit,
+ *     customers, customers-empty, customer-new, customer-new-one-rate,
+ *     customer-edit, rates, rates-one-list, rates-empty
  */
 export default async function ShopAppPreviewPage(
   props: PageProps<"/dev/shop-app">,

@@ -1,5 +1,5 @@
 /**
- * Database types, written by hand from supabase/migrations/ (0001 to 0003)
+ * Database types, written by hand from supabase/migrations/ (0001 to 0004)
  * in the same shape that `supabase gen types typescript` produces.
  * Keep in sync with the migrations. Replace with generated output once the
  * Supabase CLI is set up for this project.
@@ -16,6 +16,8 @@ type MemberRole = "merchant_admin" | "merchant_staff" | "delivery" | "customer";
 type SubscriptionStatus =
   "trialing" | "active" | "past_due" | "paused" | "cancelled";
 type CouponKind = "percent_off" | "amount_off" | "extra_trial_days";
+type CustomerType = "retailer" | "household";
+type PriceListKind = "wholesale" | "retail";
 type ProductUnit =
   | "piece"
   | "packet"
@@ -117,6 +119,60 @@ export type Database = {
           },
         ];
       };
+      customers: {
+        Row: {
+          address: string | null;
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          name: string;
+          phone: string | null;
+          price_list_id: string;
+          tenant_id: string;
+          type: CustomerType;
+          updated_at: string;
+        };
+        Insert: {
+          address?: string | null;
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          phone?: string | null;
+          price_list_id: string;
+          tenant_id: string;
+          type: CustomerType;
+          updated_at?: string;
+        };
+        Update: {
+          address?: string | null;
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          phone?: string | null;
+          price_list_id?: string;
+          tenant_id?: string;
+          type?: CustomerType;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "customers_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: false;
+            referencedRelation: "tenants";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "customers_tenant_id_price_list_id_fkey";
+            columns: ["tenant_id", "price_list_id"];
+            isOneToOne: false;
+            referencedRelation: "price_lists";
+            referencedColumns: ["tenant_id", "id"];
+          },
+        ];
+      };
       memberships: {
         Row: {
           created_at: string;
@@ -196,6 +252,77 @@ export type Database = {
         Insert: { created_at?: string; user_id: string };
         Update: { created_at?: string; user_id?: string };
         Relationships: [];
+      };
+      price_list_items: {
+        Row: {
+          created_at: string;
+          price_list_id: string;
+          product_id: string;
+          rate_paise: number | null;
+          tenant_id: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          price_list_id: string;
+          product_id: string;
+          rate_paise?: number | null;
+          tenant_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          price_list_id?: string;
+          product_id?: string;
+          rate_paise?: number | null;
+          tenant_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "price_list_items_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "price_list_items_tenant_id_price_list_id_fkey";
+            columns: ["tenant_id", "price_list_id"];
+            isOneToOne: false;
+            referencedRelation: "price_lists";
+            referencedColumns: ["tenant_id", "id"];
+          },
+        ];
+      };
+      price_lists: {
+        Row: {
+          created_at: string;
+          id: string;
+          kind: PriceListKind;
+          tenant_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          kind: PriceListKind;
+          tenant_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          kind?: PriceListKind;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "price_lists_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: false;
+            referencedRelation: "tenants";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       products: {
         Row: {
@@ -368,12 +495,25 @@ export type Database = {
         };
         Returns: string;
       };
+      ensure_price_lists: {
+        Args: { p_tenant: string };
+        Returns: {
+          created_at: string;
+          id: string;
+          kind: PriceListKind;
+          tenant_id: string;
+        }[];
+      };
       has_tenant_role: {
         Args: { p_tenant: string; p_roles: MemberRole[] };
         Returns: boolean;
       };
       is_platform_admin: { Args: never; Returns: boolean };
       is_tenant_member: { Args: { p_tenant: string }; Returns: boolean };
+      tenant_has_feature: {
+        Args: { p_tenant: string; p_feature: string };
+        Returns: boolean;
+      };
       tenant_by_slug: {
         Args: { p_slug: string };
         Returns: { id: string; slug: string; name: string; theme: Json }[];
@@ -381,7 +521,9 @@ export type Database = {
     };
     Enums: {
       coupon_kind: CouponKind;
+      customer_type: CustomerType;
       member_role: MemberRole;
+      price_list_kind: PriceListKind;
       product_unit: ProductUnit;
       subscription_status: SubscriptionStatus;
     };
