@@ -149,8 +149,8 @@ Last updated: 2026-12-16
     404, /dev/shop-app 404, install file and icons, every script file loads, and
     the secret key is in none of them. Not checked: the screens with a real login.
 
-- M1 step 4 (built and tested; pull request #7 open, NOT live yet): customers (D38)
-  and rate lists (D39).
+- M1 step 4 (merged as pull request #7, LIVE since 2026-12-16, version f253b24d):
+  customers (D38) and rate lists (D39).
   - supabase/migrations/0004_customers_and_rates.sql: tables customers,
     price_lists and price_list_items, with row-level security, and two functions.
     No change to the tables or policies of 0001 to 0003. The owner ran it on the
@@ -177,16 +177,19 @@ Last updated: 2026-12-16
     internet, old screens, every role, a database without 0004, 1,201 customers and
     150 items; phones 320 and 375 px wide; lint, types, format, `npm run build`.
     About 10 KB per page for 60 customers or 40 items.
-  - Not checked: the screens with a real login, a real phone and its number
-    keyboard, and the live site.
+  - Checked live: home, login (5 loads in a row, no Error 1102), all customer, rate
+    and admin pages ask for login, a real shop's storefront, 404s, the install file
+    and icons, every script file loads, and the secret key is in none of them.
+  - Not checked: the screens with a real login, and a real phone with its number
+    keyboard.
 
 - Deploys are automatic since 2026-12-15 (D37): the owner connected Cloudflare to
   GitHub, and a merge to `main` is live about four minutes later. First used for
   pull request #5.
 
 ## In progress
-- M1 step 4 (customers and rates): waiting for the owner's OK to merge pull request
-  #7, which goes live by itself. Then the owner's click-through.
+- M1 step 4 (customers and rates) is live. Waiting for the owner's click-through
+  with a real login: add products, fill in rates, add a shop and a household.
 - M1 step 3 (products) is live. Waiting for the owner's click-through with a real
   login: open the shop, add, change and switch off a product.
 - M0 is built end to end. Waiting for the owner's click-through (steps 3 and 4
@@ -212,7 +215,8 @@ Last updated: 2026-12-16
   but cloudflare.com through Delhi (65 ms). Our address dropped 12 of 100 loads,
   cloudflare.com 0 of 25. A page that Cloudflare answers without running our code
   was dropped as often as the login page (4 of 25 each), so the app is not the
-  cause. If a page does not open, reload it.
+  cause. If a page does not open, reload it. The route changes by itself: on
+  2026-12-16 the same PC went through Marseille and lost 0 of 60 loads.
   - Are customers affected? On a phone with mobile data, open
     https://rozana.rozana.workers.dev/cdn-cgi/trace: the letters after `colo=`
     name the city (CDG is Paris, DEL Delhi, BOM Mumbai).
@@ -220,7 +224,9 @@ Last updated: 2026-12-16
     database in Mumbai, and a storefront takes 1 to 1.6 seconds to start
     answering. `"placement": { "region": "aws:ap-south-1" }` in wrangler.jsonc
     runs it next to the database. Measure again afterwards. It does not stop the
-    dropped loads.
+    dropped loads. To compare with (2026-12-16, one open connection, 15 loads each,
+    middle value): static file 211 ms, login page 229 ms, storefront with one
+    question to the database 369 ms. The screens after login ask several.
 - Supabase's free plan pauses a project after a week without use. On 2026-12-14
   the database did not answer, most likely for that reason, so no login could
   work; on 2026-12-15 it answered again. Use the app every few days, or move to
@@ -258,6 +264,8 @@ Last updated: 2026-12-16
   yes or no.
 
 ## Session log (newest first)
+- 2026-12-16: Pull request #7 merged (and #6 with it); live by itself (version
+  f253b24d) and checked live.
 - 2026-12-16: M1 step 4 built: customers and rate lists (0004, D38, D39). Pull
   request #7 opened. The owner ran 0004 on the Supabase project; `npm test` 139/139.
 - 2026-12-15: Pull request #5 merged. The owner connected Cloudflare to GitHub, so
