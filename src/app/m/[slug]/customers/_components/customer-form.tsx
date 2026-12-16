@@ -16,11 +16,11 @@ import {
   CUSTOMER_NAME_MAX,
   customerTypeLabels,
   customerTypes,
-  formatPhone,
   isCustomerType,
   usualPriceList,
   type Customer,
 } from "@/lib/customers";
+import { formatPhone } from "@/lib/phones";
 import { priceListLabel, type PriceList } from "@/lib/rates";
 import { useFormAction } from "@/lib/use-form-action";
 

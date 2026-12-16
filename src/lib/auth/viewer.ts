@@ -18,7 +18,8 @@ export type Membership = {
 /** The signed-in user and every role they hold. */
 export type Viewer = {
   userId: string;
-  email: string | null;
+  /** What they log in with, as Supabase knows it. Show it with loginLabel(). */
+  login: string | null;
   isPlatformAdmin: boolean;
   memberships: Membership[];
 };
@@ -74,7 +75,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 
   return {
     userId,
-    email: auth.claims.email ?? null,
+    login: auth.claims.email ?? null,
     isPlatformAdmin: admin.data !== null,
     memberships,
   };

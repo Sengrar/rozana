@@ -8,8 +8,9 @@ import { EmptyState } from "@/components/empty-state";
 import { IconChevronRight, IconCustomers } from "@/components/icons";
 import { Sheet, SheetSection } from "@/components/sheet";
 import { buttonClass, Field, Notice } from "@/components/ui";
-import { customerMatches, formatPhone, type Customer } from "@/lib/customers";
+import { customerMatches, type Customer } from "@/lib/customers";
 import { message, type Message } from "@/lib/form-state";
+import { formatPhone } from "@/lib/phones";
 import { priceListLabel, type PriceList } from "@/lib/rates";
 
 /** With fewer customers than this, looking is quicker than searching. */

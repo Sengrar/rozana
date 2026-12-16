@@ -31,6 +31,14 @@ export function isUuid(value: string) {
   return UUID_PATTERN.test(value);
 }
 
+/**
+ * Whether this can be someone's email. Nothing under ".invalid" ever exists;
+ * we use it for logins with a mobile number (lib/auth/logins.ts).
+ */
 export function isEmail(value: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  return (
+    value.length <= 254 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) &&
+    !/\.invalid$/i.test(value)
+  );
 }

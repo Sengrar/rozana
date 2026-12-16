@@ -1,9 +1,12 @@
 /** What people type: rates and mobile numbers. A wrong reading costs money. */
 import { describe, expect, it } from "vitest";
 
-import { customerMatches, formatPhone, tidyPhone } from "@/lib/customers";
+import { checkPassword, loginLabel, loginName } from "@/lib/auth/logins";
+import { customerMatches } from "@/lib/customers";
+import { formatPhone, tidyPhone } from "@/lib/phones";
 import { parseRate, rateText } from "@/lib/rates";
 import { tidyText } from "@/lib/text";
+import { isEmail } from "@/lib/validation";
 
 describe("a typed rate", () => {
   it.each([
@@ -100,6 +103,80 @@ describe("a typed mobile number", () => {
 
   it("is shown in two halves", () => {
     expect(formatPhone("9876543210")).toBe("98765 43210");
+  });
+});
+
+describe("logging in", () => {
+  it.each(["9876543210", "+91 98765 43210", "098765-43210", " ९८७६५४३२१० "])(
+    "%s is the mobile login",
+    (typed) => {
+      expect(loginName(typed)).toBe("9876543210@mobile.invalid");
+    },
+  );
+
+  it("anything else is taken as an email", () => {
+    expect(loginName(" Owner@Shop.in ")).toBe("owner@shop.in");
+    expect(loginName("9876543210@gmail.com")).toBe("9876543210@gmail.com");
+    expect(loginName("12345")).toBe("12345");
+  });
+
+  it("shows people the login they know", () => {
+    expect(loginLabel("9876543210@mobile.invalid")).toBe("98765 43210");
+    expect(loginLabel("owner@shop.in")).toBe("owner@shop.in");
+    expect(loginLabel(null)).toBe("");
+  });
+});
+
+describe("an email", () => {
+  it.each(["owner@shop.in", "seema.k+dairy@mail.example.com"])(
+    "%s can be one",
+    (typed) => {
+      expect(isEmail(typed)).toBe(true);
+    },
+  );
+
+  it.each([
+    "owner",
+    "owner@shop",
+    "ow ner@shop.in",
+    "a@b@c.in",
+    "9876543210@mobile.invalid", // what a login with a number looks like
+    `${"x".repeat(250)}@shop.in`,
+  ])("%s cannot", (typed) => {
+    expect(isEmail(typed)).toBe(false);
+  });
+});
+
+describe("a new password", () => {
+  const raju = "9876543210@mobile.invalid";
+
+  it.each(["doodh wala 7", "Bread@2026", "मेरी दुकान 12", "73519284"])(
+    "%s will do",
+    (password) => {
+      expect(checkPassword(password, raju)).toBeNull();
+    },
+  );
+
+  it.each([
+    "",
+    "short 7",
+    "x".repeat(73),
+    "प".repeat(25),
+    "11111111",
+    "        ",
+    "12345678",
+    "1234 5678 90",
+    "87654321",
+    "password1",
+    "9876543210",
+    "98765 43210",
+  ])("“%s” is refused", (password) => {
+    expect(checkPassword(password, raju)).not.toBeNull();
+  });
+
+  it("may not be the name in the email", () => {
+    expect(checkPassword("sharma.bakery", "sharma.bakery@x.in")).not.toBeNull();
+    expect(checkPassword("sharma.bakery 9", "sharma.bakery@x.in")).toBeNull();
   });
 });
 

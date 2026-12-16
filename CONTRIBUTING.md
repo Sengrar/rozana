@@ -14,8 +14,9 @@ Welcome. Read these first, in this order:
 - **Supabase**: an invite to the organisation that holds the development
   project (Supabase dashboard > Organization > Team). You need it to make your
   own secret key for the tests (see Setup, step 4).
-- **A login for the app**: the owner creates it in Supabase (Authentication >
-  Add user) and adds it to `platform_admins` if you need the super admin area.
+- **A login for the app**: the owner adds you to a shop (shop app > More > People
+  and logins) and sends you the link; you choose your own password. For the super
+  admin area the owner also adds that login to `platform_admins` in Supabase.
 - **Cloudflare**: not needed. A merge to `main` goes live by itself
   (docs/DEPLOY.md).
 
@@ -43,7 +44,9 @@ Welcome. Read these first, in this order:
 
 To check the shop app's layout without logging in, open
 http://app.localhost:3000/dev/shop-app (sample data; add `?role=delivery` or
-`?role=support`). It only works in development and is "not found" live.
+`?role=support`, or `?screen=customers`, `?screen=rates`, `?screen=people` and the
+others in `src/app/dev/shop-app/page.tsx`). It only works in development and is "not
+found" live.
 
 The owner runs the files in `supabase/migrations/` on the shared development
 database, in order, in Supabase's SQL Editor. If a screen says "Database update
@@ -65,7 +68,7 @@ your own Supabase project.
   ```
   `npm run format` fixes formatting. `npm test` runs three kinds of tests:
   `tests/db` checks who can do what in a throwaway local database, `tests/lib`
-  checks how typed rates and numbers are read (both on their own:
+  checks how typed rates, numbers and passwords are read (both on their own:
   `npm run test:db`, no keys needed), and `tests/rls` logs in to the development
   database, where it creates test shops and logins named `rlstest-...` and
   deletes them again.
@@ -78,7 +81,7 @@ your own Supabase project.
 ## Database changes
 
 - Add the next numbered file in `supabase/migrations/` (for example
-  `0005_orders.sql`). Never edit a file that has already been run.
+  `0006_orders.sql`). Never edit a file that has already been run.
 - Every tenant table gets `tenant_id` and row-level security policies. Test
   every role in `tests/db` (see `tests/db/customers-and-rates.test.ts`), and keep
   `tests/rls` proving that one shop cannot read another's rows.
@@ -86,6 +89,8 @@ your own Supabase project.
   check that. Link by `(tenant_id, id)`, or check it in the policy (see 0004).
 - The owner runs the new file on the development database before the pull
   request is merged, because the merge goes live by itself.
+- Logins are made only by the functions in 0005 (D41). Never write to Supabase's
+  `auth` tables from anywhere else, and keep the secret key out of the app.
 - Ask the owner before changing existing tables or policies.
 - Update `src/lib/supabase/database.types.ts` to match.
 

@@ -183,11 +183,44 @@ Last updated: 2026-12-16
   - Not checked: the screens with a real login, and a real phone with its number
     keyboard.
 
+- M1, people and logins (built 2026-12-16; not live: 0005 has to be run first; D40,
+  D41). Asked for by the owner: no more Supabase for adding someone.
+  - supabase/migrations/0005_people_and_logins.sql: a table `people` with row-level
+    security, and functions that make and change logins after checking who is
+    asking. No change to the tables or policies of 0001 to 0004.
+  - Shop app, More > People and logins: who works here, who was invited, who is
+    switched off. Add someone with a name, mobile number and role, and send the link
+    on WhatsApp. New password link, change details, switch off and on, remove someone
+    added by mistake.
+  - /join/<link>: the person chooses a password and lands in the shop. Someone who
+    has a login already joins with that one.
+  - The login page takes a mobile number or an email. My account: change your own
+    password.
+  - Super admin: "People" lists everyone, with search; a shop's page lists its people
+    and opens the same People screen, where owners can be added too. The old form that
+    needed a login from Supabase is gone.
+  - Found while testing, and fixed: a person whose link got lost on a weak connection
+    looked like "already on the list" at the second try; a wrong email brought up the
+    browser's own English message; nobody was told that a corrected number is also
+    the new login; changing a password could have failed on a phone that logged in
+    more than a day ago, if Supabase is set to check that.
+  - Checked: `npm run test:db` 179/179 and all 219 tests against a local stand-in for
+    Supabase; 50 ways of weakening 0005 were all caught by the tests. With made-up
+    logins on the stand-in, in the development and the production version: adding,
+    joining, weak passwords, a new password (the old phone is logged out), wrong
+    number, switching off and on, full plan, one login in two shops, lost answers,
+    typing before the page's script has arrived, every role on every new page, a
+    database without 0005; phones 320 and 375 px wide.
+  - Not checked: the Supabase project itself (after 0005 is run), a real phone, the
+    live site.
+
 - Deploys are automatic since 2026-12-15 (D37): the owner connected Cloudflare to
   GitHub, and a merge to `main` is live about four minutes later. First used for
   pull request #5.
 
 ## In progress
+- M1, people and logins: built. Next: the owner runs 0005, then `npm test` on the
+  Supabase project, then merge.
 - M1 step 4 (customers and rates) is live. Waiting for the owner's click-through
   with a real login: add products, fill in rates, add a shop and a household.
 - M1 step 3 (products) is live. Waiting for the owner's click-through with a real
@@ -203,6 +236,11 @@ Last updated: 2026-12-16
   item in the roadmap and can go first.
 
 ## Blockers / open questions for the owner
+- Switch off public sign-up in Supabase (Authentication > Sign In / Providers >
+  "Allow new users to sign up"). It was still on when read on 2026-12-16. Anyone who
+  knows the public address and key can make a login there; such a login sees no
+  shop, but nothing in the app needs it.
+- Yes or no on D42: only super admin may write to the memberships table directly.
 - The owner's shop is on the Starter plan, so it shows one rate column. To try
   wholesale and retail, change its plan to Growth in the super admin area.
 - The number of customers per plan (100 on Starter) is not enforced yet; the
@@ -235,7 +273,8 @@ Last updated: 2026-12-16
   super admin account and open /admin. Logins there are separate from
   localhost. The live site uses the development Supabase project for now.
 - Friend's access: their GitHub username (for a write-access invite to the
-  repo) and a Supabase organisation invite (CONTRIBUTING.md, "Access").
+  repo) and a Supabase organisation invite (CONTRIBUTING.md, "Access"). A login for
+  the app can be made in the app once people and logins is live.
 - The repository is public, so docs/ (pricing, go-to-market, research,
   decisions) is readable by anyone. Make it private before it matters:
   `gh repo edit Sengrar/rozana --visibility private --accept-visibility-change-consequences`.
@@ -243,8 +282,9 @@ Last updated: 2026-12-16
   anyone: whatever reaches main now goes live by itself.
 - Log in again at http://app.localhost:3000/login: logins are per address, so the
   old localhost:3000 login does not carry over.
-- Both logins looked like super admin. Check with the platform_admins query,
-  remove the second one if needed, then confirm a non-admin lands on "My account".
+- Both logins looked like super admin. Once people and logins is live, Super admin >
+  People shows who is one. Remove the second one if needed, then confirm a non-admin
+  lands on "My account".
 - Open http://<your-shop>.localhost:3000 for a shop you created, to see its
   storefront placeholder.
 - A domain on Cloudflare is needed for shop subdomains (docs/DEPLOY.md, "Adding
@@ -260,10 +300,12 @@ Last updated: 2026-12-16
   agent (set `agentRules: false` in next.config.ts to stop it).
 - Pilot bakery facts not collected yet (docs/PILOT.md). Needed before M1 steps
   5-6, and to confirm the unit list in D35.
-- Other PROPOSED items in docs/DECISIONS.md (D19-D26, D31-D36, D38, D39) need a
+- Other PROPOSED items in docs/DECISIONS.md (D19-D26, D31-D36, D38-D42) need a
   yes or no.
 
 ## Session log (newest first)
+- 2026-12-16: The owner found that adding someone to a shop needs Supabase. Built
+  people and logins (0005, D40, D41). Pull request opened.
 - 2026-12-16: Pull request #7 merged (and #6 with it); live by itself (version
   f253b24d) and checked live.
 - 2026-12-16: M1 step 4 built: customers and rate lists (0004, D38, D39). Pull

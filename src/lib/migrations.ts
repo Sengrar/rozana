@@ -22,3 +22,4 @@ export function migrationMissing(file: string): Message {
 /** The migrations the screens ask for by name. */
 export const PRODUCTS_MIGRATION = "0003_products.sql";
 export const CUSTOMERS_MIGRATION = "0004_customers_and_rates.sql";
+export const PEOPLE_MIGRATION = "0005_people_and_logins.sql";

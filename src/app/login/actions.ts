@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 
+import { loginName } from "@/lib/auth/logins";
 import { safeNextPath } from "@/lib/auth/paths";
 import { createClient } from "@/lib/supabase/server";
 
@@ -9,36 +10,38 @@ export type LoginError = "missing" | "invalid" | "rate_limited" | "unavailable";
 
 export type LoginState = {
   error: LoginError | null;
-  email: string;
+  /** What was typed, so it is still there after an error. */
+  login: string;
 };
 
-/** Email + password sign-in. Works without JavaScript (plain form post). */
+/**
+ * Logs in with a mobile number or an email, and a password. Works without
+ * JavaScript (plain form post).
+ */
 export async function signIn(
   _previous: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
-  const email = String(formData.get("email") ?? "")
-    .trim()
-    .toLowerCase();
+  const login = String(formData.get("login") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const next = safeNextPath(formData.get("next"));
 
-  if (!email || !password) {
-    return { error: "missing", email };
+  if (!login || !password) {
+    return { error: "missing", login };
   }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
-    email,
+    email: loginName(login),
     password,
   });
 
   if (error) {
-    if (error.status === 429) return { error: "rate_limited", email };
+    if (error.status === 429) return { error: "rate_limited", login };
     if (!error.status || error.status >= 500) {
-      return { error: "unavailable", email };
+      return { error: "unavailable", login };
     }
-    return { error: "invalid", email };
+    return { error: "invalid", login };
   }
 
   // /start sends each person to the right screen for their role.

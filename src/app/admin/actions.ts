@@ -3,13 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { isMemberRole } from "@/lib/auth/roles";
 import { requirePlatformAdmin } from "@/lib/auth/viewer";
 import { endOfDayIST, isDateInput } from "@/lib/dates";
 import { message, type FormState } from "@/lib/form-state";
 import { isSubscriptionStatus } from "@/lib/subscriptions";
 import { createClient } from "@/lib/supabase/server";
-import { checkSlug, isEmail, isUuid } from "@/lib/validation";
+import { checkSlug, isUuid } from "@/lib/validation";
 
 // Every action checks the role again: a server action is a public endpoint,
 // so it must not rely on the page having checked. The database checks too.
@@ -161,96 +160,4 @@ export async function updateSubscription(
     status: "ok",
     message: message("बदलाव सेव हो गया।", "Changes saved."),
   };
-}
-
-/** Give an existing login a role in a shop (calls admin_set_member). */
-export async function addMember(
-  _previous: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  const tenantId = field(formData, "tenant_id");
-  await requirePlatformAdmin(`/admin/shops/${tenantId}`);
-
-  const email = field(formData, "email").toLowerCase();
-  const role = field(formData, "role");
-  const values = { email, role };
-
-  if (!isUuid(tenantId) || !isMemberRole(role)) {
-    return { status: "error", message: brokenForm, values };
-  }
-  if (!isEmail(email)) {
-    return {
-      status: "error",
-      message: message("सही ईमेल भरें।", "Enter a valid email."),
-      values,
-    };
-  }
-
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("admin_set_member", {
-    p_tenant: tenantId,
-    p_email: email,
-    p_role: role,
-  });
-
-  if (error) {
-    if (error.code === "P0002") {
-      return {
-        status: "error",
-        message: message(
-          "इस ईमेल का कोई खाता नहीं है। पहले Supabase में बनाएँ (Authentication → Add user)।",
-          "No login with this email. Create it in Supabase first (Authentication → Add user).",
-        ),
-        values,
-      };
-    }
-    if (error.code === "PGRST202") {
-      return {
-        status: "error",
-        message: message(
-          "डेटाबेस अपडेट बाकी है: supabase/migrations/0002_admin_members.sql चलाएँ।",
-          "Database update missing: run supabase/migrations/0002_admin_members.sql.",
-        ),
-        values,
-      };
-    }
-    if (error.code === "42501") {
-      return { status: "error", message: notAllowed, values };
-    }
-    return {
-      status: "error",
-      message: message(
-        `नहीं जोड़ पाए: ${error.message}`,
-        `Could not add: ${error.message}`,
-      ),
-      values,
-    };
-  }
-
-  revalidatePath(`/admin/shops/${tenantId}`);
-  return {
-    status: "ok",
-    message: message(`${email} जोड़ दिया गया।`, `${email} added.`),
-  };
-}
-
-/** Remove a person from a shop. Their login stays; only the role goes. */
-export async function removeMember(formData: FormData) {
-  const tenantId = field(formData, "tenant_id");
-  await requirePlatformAdmin(`/admin/shops/${tenantId}`);
-
-  const membershipId = field(formData, "membership_id");
-  if (!isUuid(tenantId) || !isUuid(membershipId)) {
-    throw new Error("Invalid remove-member form");
-  }
-
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("memberships")
-    .delete()
-    .eq("id", membershipId)
-    .eq("tenant_id", tenantId);
-  if (error) throw new Error(`Could not remove member: ${error.message}`);
-
-  revalidatePath(`/admin/shops/${tenantId}`);
 }

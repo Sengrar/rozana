@@ -10,8 +10,8 @@
  * local database.
  *
  * Setup and clean-up use SUPABASE_SECRET_KEY, which bypasses row-level
- * security. They only touch what this test creates: shop subdomains and login
- * emails that start with "rlstest-".
+ * security. They only touch what this test creates: shop subdomains, login
+ * emails and people's names that start with "rlstest-".
  */
 import { randomBytes } from "node:crypto";
 
@@ -73,7 +73,14 @@ async function removeTestData(prefix: string) {
   });
   if (error) throw new Error(`Could not list logins: ${error.message}`);
   for (const user of data.users) {
-    if (user.email?.startsWith(prefix) && user.email.endsWith("@example.com")) {
+    // People who joined with a mobile number are known by their name.
+    const name: unknown = user.user_metadata.name;
+    if (
+      (user.email?.startsWith(prefix) && user.email.endsWith("@example.com")) ||
+      (typeof name === "string" &&
+        name.startsWith(prefix) &&
+        user.email?.endsWith("@mobile.invalid"))
+    ) {
       const removed = await admin.auth.admin.deleteUser(user.id);
       if (removed.error) {
         throw new Error(
@@ -677,6 +684,210 @@ describe("customers and rates", () => {
       const { data } = await visitor.from(table).select("tenant_id");
       expect(data ?? [], table).toEqual([]);
     }
+  });
+});
+
+describe("people and their logins", () => {
+  // Someone who joins shop A with a mobile number and a link.
+  const raju = {
+    name: `${RUN}raju`,
+    phone: `6000${randomBytes(3).readUIntBE(0, 3).toString().padStart(8, "0").slice(-6)}`,
+    password: randomBytes(12).toString("base64url"),
+  };
+  const login = `${raju.phone}@mobile.invalid`;
+  let personId: string;
+  /** Raju's phone: logs in with the publishable key, as the app does. */
+  let phone: Client;
+
+  const logIn = (password: string) =>
+    phone.auth.signInWithPassword({ email: login, password });
+  const readLink = (token: string) =>
+    visitor.rpc("read_person_link", { p_token: token });
+  const choosePassword = (token: string, password: string) =>
+    visitor.rpc("use_person_link", { p_token: token, p_password: password });
+
+  beforeAll(async () => {
+    phone = createClient<Database>(
+      setting("NEXT_PUBLIC_SUPABASE_URL"),
+      setting("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
+      noSession,
+    );
+    const added = await people.A.db.rpc("add_person", {
+      p_tenant: people.A.tenantId,
+      p_name: raju.name,
+      p_phone: raju.phone,
+      p_email: null,
+      p_role: "delivery",
+    });
+    if (added.error?.code === "PGRST202") {
+      throw new Error(
+        "The people functions are missing: run supabase/migrations/0005_people_and_logins.sql in Supabase's SQL Editor.",
+      );
+    }
+    if (added.error) throw new Error(`Person: ${added.error.message}`);
+    personId = added.data[0].person_id;
+
+    const { token } = added.data[0];
+    const link = await readLink(token);
+    expect(link.error).toBeNull();
+    expect(link.data).toEqual([
+      {
+        kind: "join",
+        shop_name: "RLS test shop A",
+        person_name: raju.name,
+        role: "delivery",
+        login,
+        has_login: false,
+      },
+    ]);
+    const joined = await choosePassword(token, raju.password);
+    expect(joined).toMatchObject({ error: null, data: login });
+    expect((await choosePassword(token, raju.password)).error?.code).toBe(
+      "RZ004",
+    );
+  });
+
+  it("Supabase's login server accepts a login made with a link", async () => {
+    expect((await logIn("not the password")).error?.status).toBe(400);
+    const signIn = await logIn(raju.password);
+    expect(signIn.error).toBeNull();
+    expect(signIn.data.user).toMatchObject({
+      email: login,
+      role: "authenticated",
+      user_metadata: { name: raju.name },
+    });
+
+    // It can read the record back, and change the password.
+    expect((await phone.auth.getUser()).data.user?.email).toBe(login);
+    const before = raju.password;
+    raju.password = randomBytes(12).toString("base64url");
+    const changed = await phone.auth.updateUser({
+      password: raju.password,
+      current_password: before,
+    });
+    expect(changed.error).toBeNull();
+    expect((await logIn(raju.password)).error).toBeNull();
+
+    // So can the dashboard's list of users.
+    const all = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    expect(all.error).toBeNull();
+    expect(all.data.users.map((user) => user.email)).toContain(login);
+  });
+
+  it("opens only that shop, with only that role", async () => {
+    expect((await logIn(raju.password)).error).toBeNull();
+    const shops = await phone.from("tenants").select("id");
+    expect(shops.data).toEqual([{ id: people.A.tenantId }]);
+    const roles = await phone.from("memberships").select("role, is_active");
+    expect(roles.data).toEqual([{ role: "delivery", is_active: true }]);
+    const products = await phone.from("products").select("tenant_id");
+    expect(products.data?.length).toBeGreaterThan(0);
+    for (const { tenant_id } of products.data ?? []) {
+      expect(tenant_id).toBe(people.A.tenantId);
+    }
+    const list = await phone.rpc("list_people", {
+      p_tenant: people.A.tenantId,
+    });
+    expect(list.error?.code).toBe("42501");
+  });
+
+  it("cannot be seen or touched from shop B", async () => {
+    const { db, tenantId } = people.B;
+    const theirs = await db.rpc("list_people", {
+      p_tenant: people.A.tenantId,
+    });
+    expect(theirs.error?.code).toBe("42501");
+    const seen = await db.from("people").select("tenant_id");
+    for (const row of seen.data ?? []) expect(row.tenant_id).toBe(tenantId);
+
+    const tries = [
+      await db.rpc("make_person_link", { p_person: personId }),
+      await db.rpc("set_person_active", {
+        p_person: personId,
+        p_active: false,
+      }),
+      await db.rpc("remove_person", { p_person: personId }),
+      await db.rpc("change_person", {
+        p_person: personId,
+        p_name: "Taken",
+        p_phone: "6000000000",
+        p_email: null,
+        p_role: "delivery",
+      }),
+      await db.rpc("add_person", {
+        p_tenant: people.A.tenantId,
+        p_name: "Planted",
+        p_phone: "6000000000",
+        p_email: null,
+        p_role: "delivery",
+      }),
+      await db.rpc("find_people", { p_search: null }),
+    ];
+    expect(tries.map((result) => result.error?.code)).toEqual(
+      Array(tries.length).fill("42501"),
+    );
+  });
+
+  it("an invitation never opens a login that exists already", async () => {
+    const email = `${RUN}b@example.com`; // shop B's merchant admin
+    const invited = await people.A.db.rpc("add_person", {
+      p_tenant: people.A.tenantId,
+      p_name: `${RUN}someone`,
+      p_phone: null,
+      p_email: email,
+      p_role: "delivery",
+    });
+    // The Starter plan has one delivery login, and Raju has it.
+    expect(invited.error).toMatchObject({ code: "RZ001", details: "1" });
+
+    const asStaff = await people.A.db.rpc("add_person", {
+      p_tenant: people.A.tenantId,
+      p_name: `${RUN}someone`,
+      p_phone: null,
+      p_email: email,
+      p_role: "merchant_staff",
+    });
+    expect(asStaff.error).toBeNull();
+    const token = asStaff.data?.[0].token ?? "";
+    expect((await readLink(token)).data?.[0].has_login).toBe(true);
+    const taken = await choosePassword(token, "a-new-password-1");
+    expect(taken.error?.code).toBe("RZ007");
+  });
+
+  it("a new password ends the old one and every open session", async () => {
+    expect((await logIn(raju.password)).error).toBeNull();
+    const link = await people.A.db.rpc("make_person_link", {
+      p_person: personId,
+    });
+    expect(link.error).toBeNull();
+    const next = randomBytes(12).toString("base64url");
+    const changed = await choosePassword(link.data ?? "", next);
+    expect(changed).toMatchObject({ error: null, data: login });
+
+    expect((await phone.auth.getUser()).error).not.toBeNull();
+    expect((await logIn(raju.password)).error?.status).toBe(400);
+    expect((await logIn(next)).error).toBeNull();
+    raju.password = next;
+  });
+
+  it("switched off, the shop is closed to them", async () => {
+    expect((await logIn(raju.password)).error).toBeNull();
+    const off = await people.A.db.rpc("set_person_active", {
+      p_person: personId,
+      p_active: false,
+    });
+    expect(off.error).toBeNull();
+    expect((await phone.from("tenants").select("id")).data).toEqual([]);
+    expect((await phone.from("products").select("id")).data).toEqual([]);
+  });
+
+  it("are hidden from a visitor who is not logged in", async () => {
+    expect((await visitor.from("people").select("id")).data ?? []).toEqual([]);
+    const list = await visitor.rpc("list_people", {
+      p_tenant: people.A.tenantId,
+    });
+    expect(list.error?.code).toBe("42501");
+    expect((await readLink("0".repeat(32))).data).toEqual([]);
   });
 });
 

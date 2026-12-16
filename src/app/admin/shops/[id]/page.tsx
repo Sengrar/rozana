@@ -3,18 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Bi } from "@/components/bi";
+import { MigrationNotice } from "@/components/migration-notice";
 import { Sheet, SheetSection } from "@/components/sheet";
 import { buttonClass, Notice } from "@/components/ui";
 import { roleLabels } from "@/lib/auth/roles";
 import { requirePlatformAdmin } from "@/lib/auth/viewer";
 import { formatDateIST, toDateInputIST } from "@/lib/dates";
 import { shopUrl } from "@/lib/hosts";
+import { PEOPLE_MIGRATION } from "@/lib/migrations";
+import { loadPeople } from "@/lib/people-list";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation";
 
-import { removeMember } from "../../actions";
-
-import { AddMemberForm } from "./add-member-form";
 import { SubscriptionForm } from "./subscription-form";
 
 export const metadata: Metadata = { title: "Shop" };
@@ -27,7 +27,7 @@ export default async function ShopPage(props: PageProps<"/admin/shops/[id]">) {
   const { created } = await props.searchParams;
   const supabase = await createClient();
 
-  const [shopResult, plansResult, membersResult] = await Promise.all([
+  const [shopResult, plansResult, loaded] = await Promise.all([
     supabase
       .from("tenants")
       .select(
@@ -39,7 +39,7 @@ export default async function ShopPage(props: PageProps<"/admin/shops/[id]">) {
       .from("plans")
       .select("id, name, price_month_paise")
       .order("sort_order"),
-    supabase.rpc("admin_list_members", { p_tenant: id }),
+    loadPeople(id),
   ]);
 
   if (shopResult.error) {
@@ -50,15 +50,8 @@ export default async function ShopPage(props: PageProps<"/admin/shops/[id]">) {
     throw new Error(`Could not load plans: ${plansResult.error.message}`);
   }
 
-  // PGRST202: the 0002 migration has not been run on this database yet.
-  const membersMissing = membersResult.error?.code === "PGRST202";
-  if (membersResult.error && !membersMissing) {
-    throw new Error(`Could not load people: ${membersResult.error.message}`);
-  }
-
   const shop = shopResult.data;
   const sub = shop.subscription;
-  const members = membersResult.data ?? [];
 
   return (
     <div className="space-y-3">
@@ -143,65 +136,51 @@ export default async function ShopPage(props: PageProps<"/admin/shops/[id]">) {
             <Bi hi="लोग" en="People" />
           </h2>
 
-          {membersMissing ? (
-            <Notice>
-              <Bi
-                hi="डेटाबेस अपडेट बाकी है: Supabase के SQL Editor में supabase/migrations/0002_admin_members.sql चलाएँ।"
-                en="Database update missing: run supabase/migrations/0002_admin_members.sql in Supabase's SQL Editor."
-                layout="stack"
-              />
-            </Notice>
+          {!loaded ? (
+            <MigrationNotice file={PEOPLE_MIGRATION} />
           ) : (
             <>
-              {members.length === 0 ? (
+              {loaded.people.length === 0 ? (
                 <p className="mb-4 text-ink-muted">
                   <Bi
-                    hi="अभी इस दुकान में कोई नहीं जुड़ा है।"
-                    en="Nobody is linked to this shop yet."
+                    hi="अभी इस दुकान में कोई नहीं जुड़ा है। सबसे पहले दुकान के मालिक को जोड़ें।"
+                    en="Nobody works in this shop yet. Add the shop's owner first."
                     layout="stack"
                   />
                 </p>
               ) : (
-                <ul className="mb-5 border-t-2 border-rule-strong">
-                  {members.map((member) => (
+                <ul className="mb-4 border-t-2 border-rule-strong">
+                  {loaded.people.map((person) => (
                     <li
-                      key={member.membership_id}
-                      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-rule py-2"
+                      key={person.id}
+                      className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-rule py-2"
                     >
-                      <span className="min-w-0">
-                        <span className="block font-semibold break-all">
-                          {member.email}
-                        </span>
-                        <span className="block text-sm text-ink-muted">
-                          <Bi
-                            hi={roleLabels[member.role].hi}
-                            en={roleLabels[member.role].en}
-                          />
-                          {!member.is_active && " · बंद / inactive"}
-                        </span>
+                      <span className="min-w-0 font-semibold break-words">
+                        {person.name}
                       </span>
-                      <form action={removeMember}>
-                        <input type="hidden" name="tenant_id" value={shop.id} />
-                        <input
-                          type="hidden"
-                          name="membership_id"
-                          value={member.membership_id}
+                      <span className="text-sm text-ink-muted">
+                        <Bi
+                          hi={roleLabels[person.role].hi}
+                          en={roleLabels[person.role].en}
                         />
-                        <button
-                          type="submit"
-                          className="inline-flex min-h-12 items-center px-2 text-margin underline"
-                        >
-                          <Bi hi="हटाएँ" en="Remove" />
-                        </button>
-                      </form>
+                        {person.status === "waiting" &&
+                          " · अभी नहीं जुड़े / not joined yet"}
+                        {person.status === "off" && " · बंद / off"}
+                      </span>
                     </li>
                   ))}
                 </ul>
               )}
-              <h3 className="mb-2 font-bold">
-                <Bi hi="व्यक्ति जोड़ें" en="Add a person" />
-              </h3>
-              <AddMemberForm tenantId={shop.id} />
+              <Link
+                href={`/m/${shop.slug}/more/people${loaded.people.length === 0 ? "/new?role=merchant_admin" : ""}`}
+                className={buttonClass("primary", "w-full sm:w-auto")}
+              >
+                {loaded.people.length === 0 ? (
+                  <Bi hi="मालिक को जोड़ें" en="Add the owner" />
+                ) : (
+                  <Bi hi="लोग जोड़ें या बदलें" en="Add or change people" />
+                )}
+              </Link>
             </>
           )}
         </SheetSection>
