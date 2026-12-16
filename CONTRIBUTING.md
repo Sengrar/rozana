@@ -63,8 +63,9 @@ your own Supabase project.
   npm run format:check
   npm test
   ```
-  `npm run format` fixes formatting. `npm test` runs two kinds of tests:
-  `tests/db` checks who can do what in a throwaway local database (on its own:
+  `npm run format` fixes formatting. `npm test` runs three kinds of tests:
+  `tests/db` checks who can do what in a throwaway local database, `tests/lib`
+  checks how typed rates and numbers are read (both on their own:
   `npm run test:db`, no keys needed), and `tests/rls` logs in to the development
   database, where it creates test shops and logins named `rlstest-...` and
   deletes them again.
@@ -77,10 +78,12 @@ your own Supabase project.
 ## Database changes
 
 - Add the next numbered file in `supabase/migrations/` (for example
-  `0004_customers.sql`). Never edit a file that has already been run.
+  `0005_orders.sql`). Never edit a file that has already been run.
 - Every tenant table gets `tenant_id` and row-level security policies. Test
-  every role in `tests/db` (see `tests/db/products.test.ts`), and keep
+  every role in `tests/db` (see `tests/db/customers-and-rates.test.ts`), and keep
   `tests/rls` proving that one shop cannot read another's rows.
+- A row that points at another table must stay within its shop: RLS does not
+  check that. Link by `(tenant_id, id)`, or check it in the policy (see 0004).
 - The owner runs the new file on the development database before the pull
   request is merged, because the merge goes live by itself.
 - Ask the owner before changing existing tables or policies.

@@ -1,13 +1,13 @@
 /**
- * Tenant isolation (M0 step 5, products added in M1 step 3).
+ * Tenant isolation (M0 step 5; products, customers and rates added in M1).
  *
  * Creates two shops, A and B, each with one merchant-admin login, in the
  * Supabase project named in .env.local. Then it logs in as each person with
  * the publishable key, exactly as the app does, and proves that row-level
- * security shows them their own shop and none of the other shop's tenants,
- * subscriptions, memberships or products rows. It also checks they cannot
- * change the other shop, and that a visitor who is not logged in sees nothing.
- * tests/db covers the other roles, in a local database.
+ * security shows them their own shop and none of the other shop's rows in any
+ * table. It also checks they cannot change the other shop, and that a visitor
+ * who is not logged in sees nothing. tests/db covers the other roles, in a
+ * local database.
  *
  * Setup and clean-up use SUPABASE_SECRET_KEY, which bypasses row-level
  * security. They only touch what this test creates: shop subdomains and login
@@ -18,7 +18,9 @@ import { randomBytes } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import type { Database } from "../../src/lib/supabase/database.types";
+import { CUSTOMER_COLUMNS } from "@/lib/customers";
+import { RATED_PRODUCT_COLUMNS } from "@/lib/rates";
+import type { Database } from "@/lib/supabase/database.types";
 
 type Client = SupabaseClient<Database>;
 type Label = "A" | "B";
@@ -428,6 +430,253 @@ describe("products", () => {
   it("are hidden from a visitor who is not logged in", async () => {
     const { data } = await visitor.from("products").select("id");
     expect(data ?? []).toEqual([]);
+  });
+});
+
+describe("customers and rates", () => {
+  type Stock = {
+    listId: string;
+    productId: string;
+    customerId: string;
+    phone: string;
+  };
+  const stock = {} as Record<Label, Stock>;
+
+  /** Adds a rate, or changes it if it is there, as the rate list does. */
+  const saveRate = (
+    { db, tenantId }: Person,
+    listId: string,
+    productId: string,
+    paise: number,
+  ) =>
+    db.from("price_list_items").upsert(
+      [
+        {
+          tenant_id: tenantId,
+          price_list_id: listId,
+          product_id: productId,
+          rate_paise: paise,
+        },
+      ],
+      { onConflict: "price_list_id,product_id" },
+    );
+
+  beforeAll(async () => {
+    for (const label of ["A", "B"] as const) {
+      const self = people[label];
+      const lists = await self.db.rpc("ensure_price_lists", {
+        p_tenant: self.tenantId,
+      });
+      if (lists.error?.code === "PGRST202") {
+        throw new Error(
+          "The customers and rates tables are missing: run supabase/migrations/0004_customers_and_rates.sql in Supabase's SQL Editor.",
+        );
+      }
+      if (lists.error) throw new Error(`Lists: ${lists.error.message}`);
+
+      const product = await self.db
+        .from("products")
+        .insert({
+          tenant_id: self.tenantId,
+          name_en: `RLS rated item ${label}`,
+          unit: "kg",
+        })
+        .select("id")
+        .single();
+      if (product.error) throw new Error(`Item: ${product.error.message}`);
+
+      const rate = await saveRate(
+        self,
+        lists.data[0].id,
+        product.data.id,
+        5000,
+      );
+      if (rate.error) throw new Error(`Rate: ${rate.error.message}`);
+
+      const phone = label === "A" ? "9000000001" : "9000000002";
+      const customer = await self.db
+        .from("customers")
+        .insert({
+          tenant_id: self.tenantId,
+          name: `RLS test customer ${label}`,
+          phone,
+          type: "retailer",
+          price_list_id: lists.data[0].id,
+        })
+        .select("id")
+        .single();
+      if (customer.error) {
+        throw new Error(`Customer: ${customer.error.message}`);
+      }
+      stock[label] = {
+        listId: lists.data[0].id,
+        productId: product.data.id,
+        customerId: customer.data.id,
+        phone,
+      };
+    }
+  });
+
+  describe.each(pairs)("of shop %s's merchant admin", (me, other) => {
+    it("have one rate list on the Starter plan, always the same", async () => {
+      const self = people[me];
+      const again = await self.db.rpc("ensure_price_lists", {
+        p_tenant: self.tenantId,
+      });
+      expect(again.error).toBeNull();
+      expect(again.data?.map(({ id, kind }) => ({ id, kind }))).toEqual([
+        { id: stock[me].listId, kind: "wholesale" },
+      ]);
+
+      const second = await self.db
+        .from("price_lists")
+        .insert({ tenant_id: self.tenantId, kind: "retail" });
+      expect(second.error?.code).toBe("42501");
+    });
+
+    it("can be saved and read the way the app does it", async () => {
+      const self = people[me];
+      const { listId, productId, customerId } = stock[me];
+
+      const changed = await saveRate(self, listId, productId, 5250);
+      expect(changed.error).toBeNull();
+      const rated = await self.db
+        .from("products")
+        .select(RATED_PRODUCT_COLUMNS)
+        .eq("id", productId)
+        .single();
+      expect(rated.error).toBeNull();
+      expect(rated.data?.rates).toEqual([
+        { price_list_id: listId, rate_paise: 5250 },
+      ]);
+
+      const moved = await self.db
+        .from("customers")
+        .update({ address: "Gali 4", type: "household" })
+        .eq("id", customerId)
+        .select(CUSTOMER_COLUMNS);
+      expect(moved.error).toBeNull();
+      expect(moved.data).toEqual([
+        {
+          id: customerId,
+          name: `RLS test customer ${me}`,
+          phone: stock[me].phone,
+          address: "Gali 4",
+          type: "household",
+          price_list_id: listId,
+          is_active: true,
+        },
+      ]);
+    });
+
+    it("say which rule stopped a second copy", async () => {
+      // The app's save action acts on these names.
+      const self = people[me];
+      const again = (id: string) =>
+        self.db.from("customers").insert({
+          id,
+          tenant_id: self.tenantId,
+          name: `RLS test customer ${me}`,
+          phone: stock[me].phone,
+          type: "retailer",
+          price_list_id: stock[me].listId,
+        });
+      const sameForm = await again(stock[me].customerId);
+      expect(sameForm.error?.code).toBe("23505");
+      expect(sameForm.error?.message).toContain("customers_pkey");
+      const samePhone = await again(crypto.randomUUID());
+      expect(samePhone.error?.code).toBe("23505");
+      expect(samePhone.error?.message).toContain("customers_tenant_phone_key");
+    });
+
+    it(`cannot be read in shop ${other}`, async () => {
+      for (const table of [
+        "customers",
+        "price_lists",
+        "price_list_items",
+      ] as const) {
+        // The rows exist: the secret key, which bypasses RLS, can see them.
+        const theirs = people[other].tenantId;
+        const exists = await admin
+          .from(table)
+          .select("tenant_id")
+          .eq("tenant_id", theirs);
+        expect(exists.data?.length, table).toBeGreaterThan(0);
+
+        const seen = await people[me].db.from(table).select("tenant_id");
+        expect(seen.error, table).toBeNull();
+        expect(seen.data?.length, table).toBeGreaterThan(0);
+        expect(
+          seen.data?.map((row) => row.tenant_id),
+          table,
+        ).not.toContain(theirs);
+      }
+    });
+
+    it(`cannot be added to, changed in or mixed with shop ${other}`, async () => {
+      const self = people[me];
+      const them = people[other];
+
+      const planted = await self.db.from("customers").insert({
+        tenant_id: them.tenantId,
+        name: "Planted",
+        type: "retailer",
+        price_list_id: stock[other].listId,
+      });
+      expect(planted.error?.code).toBe("42501");
+
+      const renamed = await self.db
+        .from("customers")
+        .update({ name: "changed by another shop" })
+        .eq("id", stock[other].customerId)
+        .select("id");
+      expect(renamed.error).toBeNull();
+      expect(renamed.data).toEqual([]);
+
+      const theirList = await self.db
+        .from("customers")
+        .update({ price_list_id: stock[other].listId })
+        .eq("id", stock[me].customerId);
+      expect(theirList.error?.code).toBe("23503");
+
+      const theirProduct = await self.db.from("price_list_items").insert({
+        tenant_id: self.tenantId,
+        price_list_id: stock[me].listId,
+        product_id: stock[other].productId,
+        rate_paise: 100,
+      });
+      expect(theirProduct.error?.code).toBe("42501");
+
+      const theirLists = await self.db.rpc("ensure_price_lists", {
+        p_tenant: them.tenantId,
+      });
+      expect(theirLists.error?.code).toBe("42501");
+    });
+
+    it("cannot be deleted", async () => {
+      const { db } = people[me];
+      const customer = await db
+        .from("customers")
+        .delete()
+        .eq("id", stock[me].customerId);
+      expect(customer.error?.code).toBe("42501");
+      const rate = await db
+        .from("price_list_items")
+        .delete()
+        .eq("product_id", stock[me].productId);
+      expect(rate.error?.code).toBe("42501");
+    });
+  });
+
+  it("are hidden from a visitor who is not logged in", async () => {
+    for (const table of [
+      "customers",
+      "price_lists",
+      "price_list_items",
+    ] as const) {
+      const { data } = await visitor.from(table).select("tenant_id");
+      expect(data ?? [], table).toEqual([]);
+    }
   });
 });
 

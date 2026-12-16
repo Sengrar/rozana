@@ -5,6 +5,22 @@ type SheetProps = {
   className?: string;
 };
 
+/** The red double line down the left side of a page. */
+export function MarginLines() {
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-0 left-5 w-px bg-margin sm:left-9"
+      />
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-0 left-6 w-px bg-margin sm:left-10"
+      />
+    </>
+  );
+}
+
 /**
  * One page of the bill book: a paper sheet with a red double margin line
  * down the left side. Put SheetSection blocks inside it.
@@ -14,14 +30,7 @@ export function Sheet({ children, className = "" }: SheetProps) {
     <article
       className={`relative border border-rule-strong bg-sheet ${className}`}
     >
-      <div
-        aria-hidden="true"
-        className="absolute inset-y-0 left-5 w-px bg-margin sm:left-9"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-y-0 left-6 w-px bg-margin sm:left-10"
-      />
+      <MarginLines />
       {children}
     </article>
   );

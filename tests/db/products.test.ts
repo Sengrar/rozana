@@ -1,50 +1,33 @@
 /**
  * Who can do what with products (supabase/migrations/0003_products.sql).
- *
- * Two shops, A and B. Shop A has an owner, a staff member, a delivery person
- * and a customer; shop B has an owner. Runs in a local Postgres: no keys needed.
+ * Runs in a local Postgres: no keys needed. See two-shops.ts for the people.
  */
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { createLocalDb, runAs, type Who } from "./local-db";
+import { runAs, type Who } from "./local-db";
+import {
+  createTwoShops,
+  customer,
+  delivery,
+  DUPLICATE,
+  NOT_ALLOWED,
+  owner,
+  ownerOfB,
+  RULE_BROKEN,
+  SHOP_A,
+  SHOP_B,
+  staff,
+  superAdmin,
+} from "./two-shops";
 
-const SHOP_A = "aaaaaaaa-0000-4000-8000-000000000000";
-const SHOP_B = "bbbbbbbb-0000-4000-8000-000000000000";
 const BREAD_A = "aaaaaaaa-1111-4000-8000-000000000000";
 const MILK_B = "bbbbbbbb-1111-4000-8000-000000000000";
-
-const owner = { userId: "00000000-0000-4000-8000-000000000001" };
-const staff = { userId: "00000000-0000-4000-8000-000000000002" };
-const delivery = { userId: "00000000-0000-4000-8000-000000000003" };
-const customer = { userId: "00000000-0000-4000-8000-000000000004" };
-const ownerOfB = { userId: "00000000-0000-4000-8000-000000000005" };
-const superAdmin = { userId: "00000000-0000-4000-8000-000000000006" };
-
-const NOT_ALLOWED = "42501";
-const DUPLICATE = "23505";
-const RULE_BROKEN = "23514";
 
 let db: PGlite;
 
 beforeAll(async () => {
-  db = await createLocalDb();
-  const people = [owner, staff, delivery, customer, ownerOfB, superAdmin];
-  for (const { userId } of people) {
-    await db.query("insert into auth.users (id) values ($1)", [userId]);
-  }
-  await db.exec(`
-    insert into public.platform_admins (user_id)
-      values ('${superAdmin.userId}');
-    insert into public.tenants (id, slug, name)
-      values ('${SHOP_A}', 'shop-a', 'Shop A'), ('${SHOP_B}', 'shop-b', 'Shop B');
-    insert into public.memberships (tenant_id, user_id, role) values
-      ('${SHOP_A}', '${owner.userId}', 'merchant_admin'),
-      ('${SHOP_A}', '${staff.userId}', 'merchant_staff'),
-      ('${SHOP_A}', '${delivery.userId}', 'delivery'),
-      ('${SHOP_A}', '${customer.userId}', 'customer'),
-      ('${SHOP_B}', '${ownerOfB.userId}', 'merchant_admin');
-  `);
+  db = await createTwoShops();
 }, 60_000);
 
 afterAll(async () => {

@@ -31,7 +31,9 @@ after each step. Items marked "(suggested)" were proposed by Claude on
       tick after the owner's click-through)
 - [ ] Product photos, small enough for slow data
 - [ ] Customers: name, phone, address, type (retailer / household), price list
-- [ ] Price lists: wholesale and retail prices per product
+      (built 2026-12-16; tick after the owner's click-through)
+- [ ] Price lists: wholesale and retail prices per product (built 2026-12-16; tick
+      after the owner's click-through)
 - [ ] Customer storefront: browse, add to order, place order
 - [ ] Customer login by WhatsApp link, no OTP: the shop's link or a personal link;
       the phone stays logged in (D27)

@@ -32,9 +32,14 @@ export function ProductList({
           <Bi hi="माल" en="Products" />
         </h1>
         {products.length > 0 && (
-          <Link href={`${base}/new`} className={buttonClass()}>
-            <Bi hi="माल जोड़ें" en="Add" />
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href={`${base}/rates`} className={buttonClass("secondary")}>
+              <Bi hi="रेट लिस्ट" en="Rates" />
+            </Link>
+            <Link href={`${base}/new`} className={buttonClass()}>
+              <Bi hi="माल जोड़ें" en="Add" />
+            </Link>
+          </div>
         )}
       </div>
 

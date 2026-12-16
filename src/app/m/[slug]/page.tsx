@@ -3,22 +3,26 @@ import type { Metadata } from "next";
 import { SHOP_MANAGER_ROLES } from "@/lib/auth/roles";
 import { daysUntil, longDayIST } from "@/lib/dates";
 import { shopUrl } from "@/lib/hosts";
-import { isProductsTableMissing } from "@/lib/products";
+import { isMigrationMissing } from "@/lib/migrations";
 import { requireShop } from "@/lib/shop-context";
 import { statusLabels, statusTone } from "@/lib/subscriptions";
 import { createClient } from "@/lib/supabase/server";
 
-import { TodayView, type TodaySubscription } from "./_components/today-view";
+import {
+  TodayView,
+  type SetupCounts,
+  type TodaySubscription,
+} from "./_components/today-view";
 
 export const metadata: Metadata = { title: "Today" };
 
 /**
- * The shop's plan, trial and number of products, read as the signed-in person
- * (RLS applies).
+ * The shop's plan, trial and how far its setup is, read as the signed-in
+ * person (RLS applies).
  */
 async function loadToday(shopId: string) {
   const supabase = await createClient();
-  const [plan, products] = await Promise.all([
+  const [plan, products, rated, customers] = await Promise.all([
     supabase
       .from("subscriptions")
       .select("status, trial_ends_at, plan:plans(name)")
@@ -28,14 +32,28 @@ async function loadToday(shopId: string) {
       .from("products")
       .select("id", { count: "exact" })
       .eq("tenant_id", shopId)
+      .eq("is_active", true)
+      .limit(1),
+    supabase
+      .from("products")
+      .select("id, rates:price_list_items(rate_paise)")
+      .eq("tenant_id", shopId)
+      .eq("is_active", true),
+    supabase
+      .from("customers")
+      .select("id", { count: "exact" })
+      .eq("tenant_id", shopId)
+      .eq("is_active", true)
       .limit(1),
   ]);
   if (plan.error) {
     throw new Error(`Could not load the plan: ${plan.error.message}`);
   }
-  // Before the 0003 migration is run, a shop simply has no products yet.
-  if (products.error && !isProductsTableMissing(products.error)) {
-    throw new Error(`Could not count products: ${products.error.message}`);
+  // Before a table's migration is run, a shop simply has none of it yet.
+  for (const { error } of [products, rated, customers]) {
+    if (error && !isMigrationMissing(error)) {
+      throw new Error(`Could not load the setup steps: ${error.message}`);
+    }
   }
 
   const data = plan.data;
@@ -52,17 +70,21 @@ async function loadToday(shopId: string) {
       }
     : null;
 
-  return {
-    subscription,
-    productCount: products.count ?? 0,
-    today: longDayIST(now),
+  const setup: SetupCounts = {
+    products: products.count ?? 0,
+    productsWithRate: (rated.data ?? []).filter((product) =>
+      product.rates.some((rate) => rate.rate_paise !== null),
+    ).length,
+    customers: customers.count ?? 0,
   };
+
+  return { subscription, setup, today: longDayIST(now) };
 }
 
 export default async function TodayPage(props: PageProps<"/m/[slug]">) {
   const { slug } = await props.params;
   const { shop } = await requireShop(slug, SHOP_MANAGER_ROLES);
-  const { subscription, productCount, today } = await loadToday(shop.id);
+  const { subscription, setup, today } = await loadToday(shop.id);
 
   return (
     <TodayView
@@ -70,7 +92,7 @@ export default async function TodayPage(props: PageProps<"/m/[slug]">) {
       storeAddress={shopUrl(shop.slug).replace(/^https?:\/\//, "")}
       today={today}
       subscription={subscription}
-      productCount={productCount}
+      setup={setup}
     />
   );
 }

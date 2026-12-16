@@ -60,6 +60,8 @@ export type Outcome<Row> = {
   changed: number;
   /** Postgres error code ("42501" = not allowed), or null if it worked. */
   code: string | null;
+  /** The unique index, check or link that stopped it, if one did. */
+  rule?: string;
 };
 
 /** Runs one statement as `who`, the way Supabase's API would. */
@@ -92,8 +94,11 @@ export async function runAs<Row = Record<string, unknown>>(
       };
     });
   } catch (error) {
-    const code = (error as { code?: string }).code;
+    const { code, constraint: rule } = error as {
+      code?: string;
+      constraint?: string;
+    };
     if (!code) throw error;
-    return { rows: [], changed: 0, code };
+    return { rows: [], changed: 0, code, rule };
   }
 }

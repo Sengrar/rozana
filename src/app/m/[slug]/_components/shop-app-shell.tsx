@@ -76,12 +76,13 @@ export function ShopAppShell({
   return (
     <div className="min-h-dvh pb-24">
       <header className="sticky top-0 z-10 border-b-4 border-double border-rule-strong bg-sheet">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-2">
+        {/* 60 px, and 4 for the rule: sticky headings below use top-16. */}
+        <div className="mx-auto flex h-15 max-w-2xl items-center justify-between gap-3 px-4">
           <div className="min-w-0">
             <p className="truncate text-lg leading-snug font-bold">
               {shopName}
             </p>
-            <p className="text-xs text-ink-muted">
+            <p className="truncate text-xs text-ink-muted">
               <Bi hi={roleLabel.hi} en={roleLabel.en} />
             </p>
           </div>
