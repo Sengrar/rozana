@@ -19,10 +19,16 @@ const MIGRATIONS = join(import.meta.dirname, "../../supabase/migrations");
 // must be safe even then. The auth tables have the columns, empty-text
 // defaults and unique rules of Supabase's own (github.com/supabase/auth,
 // migrations/), because 0005 writes to them.
+//
+// The migrations run as sql_editor, with the rights Supabase gives its own
+// "postgres" role: it is no superuser, and may use the auth tables but does not
+// own them.
 const SUPABASE_BASICS = `
   create role anon nologin;
   create role authenticated nologin;
   create role service_role nologin bypassrls;
+  create role supabase_auth_admin nologin noinherit createrole;
+  create role sql_editor nologin createdb createrole bypassrls;
   create schema extensions;
   create extension pgcrypto with schema extensions;
   create schema auth;
@@ -91,12 +97,20 @@ const SUPABASE_BASICS = `
     select (nullif(current_setting('request.jwt.claims', true), '')::jsonb
             ->> 'sub')::uuid
   $$;
+  alter table auth.users owner to supabase_auth_admin;
+  alter table auth.identities owner to supabase_auth_admin;
+  alter table auth.sessions owner to supabase_auth_admin;
+  alter function auth.uid() owner to supabase_auth_admin;
+  alter schema auth owner to supabase_auth_admin;
+
   grant usage on schema auth, public, extensions
-    to anon, authenticated, service_role;
+    to anon, authenticated, service_role, sql_editor;
+  grant create on schema public to sql_editor;
+  grant all on all tables in schema auth to sql_editor;
   grant execute on function auth.uid() to anon, authenticated, service_role;
-  alter default privileges in schema public
+  alter default privileges for role sql_editor in schema public
     grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public
+  alter default privileges for role sql_editor in schema public
     grant all on functions to anon, authenticated, service_role;
 `;
 
@@ -106,6 +120,7 @@ export async function createLocalDb() {
   const files = readdirSync(MIGRATIONS)
     .filter((name) => name.endsWith(".sql"))
     .sort();
+  await db.exec("set role sql_editor");
   for (const file of files) {
     try {
       await db.exec(readFileSync(join(MIGRATIONS, file), "utf8"));
@@ -113,6 +128,7 @@ export async function createLocalDb() {
       throw new Error(`Migration ${file} failed`, { cause });
     }
   }
+  await db.exec("reset role");
   return db;
 }
 

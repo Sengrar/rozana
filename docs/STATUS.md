@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 
 ## Done
 - Research, pricing, go-to-market proposals (docs/)
@@ -205,7 +205,8 @@ Last updated: 2026-12-16
     the new login; changing a password could have failed on a phone that logged in
     more than a day ago, if Supabase is set to check that.
   - Checked: `npm run test:db` 179/179 and all 219 tests against a local stand-in for
-    Supabase; 50 ways of weakening 0005 were all caught by the tests. With made-up
+    Supabase; 50 ways of weakening 0005 were all caught by the tests. The local test
+    database now gives scripts only the rights Supabase's SQL Editor has. With made-up
     logins on the stand-in, in the development and the production version: adding,
     joining, weak passwords, a new password (the old phone is logged out), wrong
     number, switching off and on, full plan, one login in two shops, lost answers,
