@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-12-17
+Last updated: 2026-12-19
 
 ## Done
 - Research, pricing, go-to-market proposals (docs/)
@@ -183,11 +183,12 @@ Last updated: 2026-12-17
   - Not checked: the screens with a real login, and a real phone with its number
     keyboard.
 
-- M1, people and logins (built 2026-12-16; not live: 0005 has to be run first; D40,
-  D41). Asked for by the owner: no more Supabase for adding someone.
+- M1, people and logins (built 2026-12-16; not live yet: waits for the merge of pull
+  request #9; D40, D41). Asked for by the owner: no more Supabase for adding someone.
   - supabase/migrations/0005_people_and_logins.sql: a table `people` with row-level
     security, and functions that make and change logins after checking who is
-    asking. No change to the tables or policies of 0001 to 0004.
+    asking. No change to the tables or policies of 0001 to 0004. The owner ran it on
+    the Supabase project (found there on 2026-12-19).
   - Shop app, More > People and logins: who works here, who was invited, who is
     switched off. Add someone with a name, mobile number and role, and send the link
     on WhatsApp. New password link, change details, switch off and on, remove someone
@@ -212,16 +213,18 @@ Last updated: 2026-12-17
     number, switching off and on, full plan, one login in two shops, lost answers,
     typing before the page's script has arrived, every role on every new page, a
     database without 0005; phones 320 and 375 px wide.
-  - Not checked: the Supabase project itself (after 0005 is run), a real phone, the
-    live site.
+  - Checked on the Supabase project on 2026-12-19: every part of 0005 is there and
+    closed to visitors; `npm test` 219/219 (179 local, 40 on the project); the same
+    rows and logins before and after, no test data left.
+  - Not checked: a real phone, the live site.
 
 - Deploys are automatic since 2026-12-15 (D37): the owner connected Cloudflare to
   GitHub, and a merge to `main` is live about four minutes later. First used for
   pull request #5.
 
 ## In progress
-- M1, people and logins: built. Next: the owner runs 0005, then `npm test` on the
-  Supabase project, then merge.
+- M1, people and logins: built, 0005 is on the Supabase project and all tests pass.
+  Next: merge pull request #9 (with the owner's yes), then check the live site.
 - M1 step 4 (customers and rates) is live. Waiting for the owner's click-through
   with a real login: add products, fill in rates, add a shop and a household.
 - M1 step 3 (products) is live. Waiting for the owner's click-through with a real
@@ -238,7 +241,7 @@ Last updated: 2026-12-17
 
 ## Blockers / open questions for the owner
 - Switch off public sign-up in Supabase (Authentication > Sign In / Providers >
-  "Allow new users to sign up"). It was still on when read on 2026-12-16. Anyone who
+  "Allow new users to sign up"). It was still on when read on 2026-12-19. Anyone who
   knows the public address and key can make a login there; such a login sees no
   shop, but nothing in the app needs it.
 - Yes or no on D42: only super admin may write to the memberships table directly.
@@ -305,6 +308,10 @@ Last updated: 2026-12-17
   yes or no.
 
 ## Session log (newest first)
+- 2026-12-19: 0005 is on the Supabase project; `npm test` 219/219, the same rows
+  before and after. Waiting for the owner's yes to merge pull request #9.
+- 2026-12-17: Changing your own password now also works on a phone that logged in
+  long ago; the local test database runs scripts with a hosted project's rights.
 - 2026-12-16: The owner found that adding someone to a shop needs Supabase. Built
   people and logins (0005, D40, D41). Pull request opened.
 - 2026-12-16: Pull request #7 merged (and #6 with it); live by itself (version
