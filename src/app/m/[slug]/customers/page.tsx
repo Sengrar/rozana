@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { MigrationNotice } from "@/components/migration-notice";
 import { SHOP_MANAGER_ROLES } from "@/lib/auth/roles";
 import { CUSTOMER_COLUMNS, type Customer } from "@/lib/customers";
 import { CUSTOMERS_MIGRATION, isMigrationMissing } from "@/lib/migrations";
@@ -7,7 +8,6 @@ import { loadPriceLists } from "@/lib/price-lists";
 import { requireShop } from "@/lib/shop-context";
 import { createClient } from "@/lib/supabase/server";
 
-import { MigrationNotice } from "../_components/migration-notice";
 import { CustomerList } from "./_components/customer-list";
 
 export const metadata: Metadata = { title: "Customers" };

@@ -5,10 +5,13 @@ import { Bi } from "@/components/bi";
 import { Sheet, SheetSection } from "@/components/sheet";
 import { SignOutButton } from "@/components/sign-out-button";
 import { Notice } from "@/components/ui";
+import { loginLabel } from "@/lib/auth/logins";
 import { isShopAppRole, roleLabels } from "@/lib/auth/roles";
 import { requireViewer } from "@/lib/auth/viewer";
 import { APP_NAME } from "@/lib/brand";
 import { shopUrl, siteUrl } from "@/lib/hosts";
+
+import { ChangePasswordForm } from "./change-password-form";
 
 export const metadata: Metadata = { title: "My account" };
 
@@ -30,7 +33,9 @@ export default async function AccountPage(props: PageProps<"/account">) {
             <h1 className="text-2xl font-bold">
               <Bi hi="मेरा खाता" en="My account" />
             </h1>
-            <p className="break-all text-ink-muted">{viewer.email}</p>
+            <p className="break-all text-ink-muted">
+              {loginLabel(viewer.login)}
+            </p>
           </div>
           <SignOutButton />
         </SheetSection>
@@ -149,6 +154,13 @@ export default async function AccountPage(props: PageProps<"/account">) {
               />
             </p>
           )}
+        </SheetSection>
+
+        <SheetSection className="border-t border-rule">
+          <h2 className="mb-3 text-lg font-bold">
+            <Bi hi="पासवर्ड बदलें" en="Change password" />
+          </h2>
+          <ChangePasswordForm login={loginLabel(viewer.login)} />
         </SheetSection>
       </Sheet>
     </main>

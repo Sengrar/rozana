@@ -5,6 +5,7 @@ import { InstallApp } from "@/components/install-app";
 import { Sheet, SheetSection } from "@/components/sheet";
 import type { ShopRole } from "@/lib/auth/roles";
 import type { Customer } from "@/lib/customers";
+import { rolesToGive, type Person } from "@/lib/people";
 import type { Product } from "@/lib/products";
 import type { PriceList, RatedProduct } from "@/lib/rates";
 import { statusLabels, statusTone } from "@/lib/subscriptions";
@@ -16,6 +17,8 @@ import {
 import { TodayView } from "../../m/[slug]/_components/today-view";
 import { CustomerList } from "../../m/[slug]/customers/_components/customer-list";
 import { CustomerPage } from "../../m/[slug]/customers/_components/customer-page";
+import { PeopleList } from "../../m/[slug]/more/people/_components/people-list";
+import { PersonPage } from "../../m/[slug]/more/people/_components/person-page";
 import { ProductList } from "../../m/[slug]/products/_components/product-list";
 import { ProductPage } from "../../m/[slug]/products/_components/product-page";
 import { RatePage } from "../../m/[slug]/products/rates/_components/rate-page";
@@ -98,6 +101,31 @@ const sampleCustomers: Customer[] = [
   price_list_id: shop ? wholesale.id : retail.id,
 })) as Customer[];
 
+const NOW = Date.parse("2026-12-16T06:00:00Z");
+const samplePeople = [
+  ["Mr. Sharma", "merchant_admin", "active", "sharma@example.com", null],
+  ["सीमा", "merchant_staff", "active", "9812345678@mobile.invalid", null],
+  ["राजू", "delivery", "active", "9876543210@mobile.invalid", null],
+  ["Abdul Rehman (सुबह की गाड़ी)", "delivery", "waiting", null, 5],
+  ["छोटू", "delivery", "waiting", null, -1],
+  ["पुराना ड्राइवर", "delivery", "off", "9000000001@mobile.invalid", null],
+].map(([name, role, status, login, days], index) => ({
+  id: `00000000-0000-4000-8000-00000000020${index}`,
+  name,
+  role,
+  status,
+  login,
+  phone: index === 0 ? null : `90000000${index}0`,
+  email: index === 0 ? login : null,
+  is_me: index === 0,
+  can_manage: index !== 0,
+  can_reset: index !== 0 && login !== null,
+  link_expires_at:
+    days === null
+      ? null
+      : new Date(NOW + Number(days) * 86_400_000).toISOString(),
+})) as Person[];
+
 function Screen({ name }: { name: string | string[] | undefined }) {
   switch (name) {
     case "products":
@@ -137,6 +165,24 @@ function Screen({ name }: { name: string | string[] | undefined }) {
           customer={sampleCustomers[0]}
         />
       );
+    case "people":
+      return <PeopleList shopSlug={SHOP} people={samplePeople} now={NOW} />;
+    case "person-new":
+      return <PersonPage shopSlug={SHOP} roles={rolesToGive("support")} />;
+    case "person-me":
+    case "person-active":
+    case "person-waiting":
+    case "person-off": {
+      const index = { me: 0, active: 2, waiting: 3, off: 5 };
+      const which = name.replace("person-", "") as keyof typeof index;
+      return (
+        <PersonPage
+          shopSlug={SHOP}
+          roles={rolesToGive("merchant_admin")}
+          person={samplePeople[index[which]]}
+        />
+      );
+    }
     case "rates":
       return (
         <RatePage shopSlug={SHOP} lists={bothLists} products={ratedProducts} />
@@ -192,7 +238,8 @@ function Screen({ name }: { name: string | string[] | undefined }) {
  *   ?role=delivery or support    the other tab bars
  *   ?screen=today-started, products, products-empty, product-new, product-edit,
  *     customers, customers-empty, customer-new, customer-new-one-rate,
- *     customer-edit, rates, rates-one-list, rates-empty
+ *     customer-edit, rates, rates-one-list, rates-empty, people, person-new,
+ *     person-me, person-active, person-waiting, person-off
  */
 export default async function ShopAppPreviewPage(
   props: PageProps<"/dev/shop-app">,

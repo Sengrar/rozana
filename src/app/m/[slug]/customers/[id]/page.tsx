@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { MigrationNotice } from "@/components/migration-notice";
 import { SHOP_MANAGER_ROLES } from "@/lib/auth/roles";
 import { CUSTOMER_COLUMNS } from "@/lib/customers";
 import { CUSTOMERS_MIGRATION } from "@/lib/migrations";
@@ -9,7 +10,6 @@ import { requireShop } from "@/lib/shop-context";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation";
 
-import { MigrationNotice } from "../../_components/migration-notice";
 import { CustomerPage } from "../_components/customer-page";
 
 export const metadata: Metadata = { title: "Edit customer" };

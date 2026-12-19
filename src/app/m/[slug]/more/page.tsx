@@ -7,7 +7,12 @@ import { InstallApp } from "@/components/install-app";
 import { Sheet, SheetSection } from "@/components/sheet";
 import { SignOutButton } from "@/components/sign-out-button";
 import { buttonClass } from "@/components/ui";
-import { roleLabels, shopRoleLabels } from "@/lib/auth/roles";
+import { loginLabel } from "@/lib/auth/logins";
+import {
+  PEOPLE_MANAGER_ROLES,
+  roleLabels,
+  shopRoleLabels,
+} from "@/lib/auth/roles";
 import { shopAppMemberships } from "@/lib/auth/viewer";
 import { shopUrl } from "@/lib/hosts";
 import { requireShop } from "@/lib/shop-context";
@@ -35,11 +40,34 @@ export default async function MorePage(props: PageProps<"/m/[slug]/more">) {
           <p className="text-sm text-ink-muted">
             <Bi hi="लॉग इन" en="Logged in as" />
           </p>
-          <p className="font-semibold break-all">{viewer.email}</p>
+          <p className="font-semibold break-all">{loginLabel(viewer.login)}</p>
           <p className="text-sm text-ink-muted">
             <Bi hi={roleLabel.hi} en={roleLabel.en} />
           </p>
         </SheetSection>
+
+        {PEOPLE_MANAGER_ROLES.includes(role) && (
+          <Link
+            href={`/m/${shop.slug}/more/people`}
+            className="flex min-h-16 items-center justify-between gap-3 border-b border-rule py-3 pr-4 pl-9 hover:bg-paper sm:pl-14"
+          >
+            <span>
+              <span className="block font-semibold">
+                <Bi hi="लोग और लॉगिन" en="People and logins" />
+              </span>
+              <span className="block text-sm text-ink-muted">
+                <Bi
+                  hi="स्टाफ़ और डिलीवरी वाले: जोड़ें, बंद करें, नया पासवर्ड"
+                  en="Staff and delivery: add, switch off, new password"
+                  layout="stack"
+                />
+              </span>
+            </span>
+            <span className="block h-5 w-5 shrink-0 text-ink-muted">
+              <IconChevronRight />
+            </span>
+          </Link>
+        )}
 
         <SheetSection className="border-b border-rule">
           <p className="text-sm text-ink-muted">

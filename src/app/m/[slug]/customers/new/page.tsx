@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
+import { MigrationNotice } from "@/components/migration-notice";
 import { SHOP_MANAGER_ROLES } from "@/lib/auth/roles";
 import { CUSTOMERS_MIGRATION } from "@/lib/migrations";
 import { loadPriceLists } from "@/lib/price-lists";
 import { requireShop } from "@/lib/shop-context";
 
-import { MigrationNotice } from "../../_components/migration-notice";
 import { CustomerPage } from "../_components/customer-page";
 
 export const metadata: Metadata = { title: "New customer" };

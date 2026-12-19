@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Bi } from "@/components/bi";
 import { Sheet, SheetSection } from "@/components/sheet";
 import { SignOutButton } from "@/components/sign-out-button";
-import { buttonClass } from "@/components/ui";
+import { buttonClass, Notice } from "@/components/ui";
+import { loginLabel } from "@/lib/auth/logins";
 import { safeNextPath } from "@/lib/auth/paths";
 import { getViewer, homePathFor } from "@/lib/auth/viewer";
 import { APP_NAME } from "@/lib/brand";
@@ -15,7 +16,7 @@ import { LoginForm } from "./login-form";
 export const metadata: Metadata = { title: "Log in" };
 
 export default async function LoginPage(props: PageProps<"/login">) {
-  const { next } = await props.searchParams;
+  const { next, joined } = await props.searchParams;
   const nextPath = safeNextPath(Array.isArray(next) ? next[0] : next);
   const viewer = await getViewer();
 
@@ -47,7 +48,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
                 />
               </p>
               <p className="mt-1 text-lg font-semibold break-all">
-                {viewer.email}
+                {loginLabel(viewer.login)}
               </p>
             </div>
             <Link
@@ -67,14 +68,23 @@ export default async function LoginPage(props: PageProps<"/login">) {
           </SheetSection>
         ) : (
           <>
-            <SheetSection>
+            <SheetSection className="space-y-4">
+              {joined === "1" && (
+                <Notice tone="ok">
+                  <Bi
+                    hi="पासवर्ड बन गया। अब उसी से लॉग इन करें।"
+                    en="Your password is set. Now log in with it."
+                    layout="stack"
+                  />
+                </Notice>
+              )}
               <LoginForm next={nextPath} />
             </SheetSection>
             <SheetSection as="footer" className="border-t border-rule text-sm">
               <p className="text-ink-muted">
                 <Bi
-                  hi="खाते हमारी टीम बनाती है। पासवर्ड भूल गए तो हमसे संपर्क करें।"
-                  en="Accounts are created by our team. Forgot your password? Contact us."
+                  hi="पासवर्ड भूल गए? दुकान के मालिक से नया लिंक माँगें। मालिक हैं तो हमसे संपर्क करें।"
+                  en="Forgot your password? Ask the shop's owner for a new link. Owners: contact us."
                   layout="stack"
                 />
               </p>

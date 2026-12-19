@@ -1,4 +1,5 @@
 import { message, type Message } from "@/lib/form-state";
+import { tidyPhone } from "@/lib/phones";
 import type { PriceListKind } from "@/lib/rates";
 import type { Enums, Tables } from "@/lib/supabase/database.types";
 import { latinDigits, tidyText } from "@/lib/text";
@@ -38,19 +39,6 @@ export const CUSTOMER_NAME_MAX = 80;
 export const CUSTOMER_ADDRESS_MAX = 200;
 
 /**
- * An Indian mobile number as we store it, 10 digits, from however it was typed
- * or pasted: "+91 98765-43210", "098765 43210", "९८७६५४३२१०". An empty box stays
- * empty; null means it is not a mobile number.
- */
-export function tidyPhone(typed: string): string | null {
-  if (typed.trim() === "") return "";
-  const digits = latinDigits(typed)
-    .replace(/\D/g, "")
-    .replace(/^(?:0{0,2}91|0)(?=\d{10}$)/, ""); // country code, or the old 0
-  return /^[6-9]\d{9}$/.test(digits) ? digits : null;
-}
-
-/**
  * Is this the customer someone is looking for? Looks for what was typed in the
  * name and address, and, when it is only digits, in the mobile number.
  */
@@ -66,9 +54,4 @@ export function customerMatches(
   const digits =
     tidyPhone(number) || number.replace(/^\+91/, "").replace(/\D/g, "");
   return digits !== "" && phone.includes(digits);
-}
-
-/** "9876543210" -> "98765 43210", the way people read it out. */
-export function formatPhone(phone: string) {
-  return `${phone.slice(0, 5)} ${phone.slice(5)}`;
 }

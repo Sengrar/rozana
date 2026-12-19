@@ -5,10 +5,10 @@ import { useActionState } from "react";
 
 import { idleState, message, type FormState } from "./form-state";
 
-type FormAction = (
-  previous: FormState,
+type FormAction<Result> = (
+  previous: FormState<Result>,
   formData: FormData,
-) => Promise<FormState>;
+) => Promise<FormState<Result>>;
 
 const notSaved = message(
   "सेव नहीं हुआ। इंटरनेट देखकर दोबारा कोशिश करें।",
@@ -19,10 +19,10 @@ const notSaved = message(
  * Runs a save. If the request fails on the way, the answer is an error message
  * (with what was `typed`) instead of the whole page turning into an error.
  */
-export async function saveOrExplain(
-  save: () => Promise<FormState>,
+export async function saveOrExplain<Result = unknown>(
+  save: () => Promise<FormState<Result>>,
   typed?: FormData,
-): Promise<FormState> {
+): Promise<FormState<Result>> {
   try {
     return await save();
   } catch (error) {
@@ -39,9 +39,9 @@ export async function saveOrExplain(
  * useActionState for a form that merchants fill in on a weak connection: the
  * form stays, with what was typed, when the request is lost.
  */
-export function useFormAction(action: FormAction) {
-  return useActionState(
-    (previous: FormState, formData: FormData) =>
+export function useFormAction<Result = unknown>(action: FormAction<Result>) {
+  return useActionState<FormState<Result>, FormData>(
+    (previous, formData) =>
       saveOrExplain(() => action(previous, formData), formData),
     idleState,
   );
