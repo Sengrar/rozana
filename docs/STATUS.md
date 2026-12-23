@@ -224,11 +224,12 @@ Last updated: 2026-12-23
     looking at it does not use it up, and a new link ends the old one.
   - Not checked: the screens with a real login, and a real phone.
 
-- M1, one number, one role (built 2026-12-23; not live: 0006 has to be run first; D43).
+- M1, one number, one role (built 2026-12-23; not live yet: waits for the merge; D43).
   The owner found while testing that one number could be the owner's and a customer's in
   the same shop.
   - supabase/migrations/0006_one_number_one_role.sql: functions and two triggers, and
-    set_person_active of 0005 is replaced. No change to columns or policies.
+    set_person_active of 0005 is replaced. No change to columns or policies. The owner
+    ran it on the Supabase project on 2026-12-23.
   - Adding, changing or switching on a customer or a person is refused when the number
     is on the other list, in Hindi and English, with the name of who has it. Staff get
     no name, because they cannot see the list of people.
@@ -237,15 +238,18 @@ Last updated: 2026-12-23
   - Checked: all 236 tests against a local stand-in for Supabase (195 of them need no
     project); 21 ways of weakening 0006 were all caught. On the stand-in, 375 px wide:
     both directions, switching on, a number already on both lists, owner and staff.
-  - Not checked: the Supabase project (after 0006 is run), the live site.
+  - Checked on the Supabase project on 2026-12-23: all 236 tests (41 of them there), also
+    with the same number added to both lists at the same moment; the same rows and
+    logins before and after.
+  - Not checked: the live site.
 
 - Deploys are automatic since 2026-12-15 (D37): the owner connected Cloudflare to
   GitHub, and a merge to `main` is live about four minutes later. First used for
   pull request #5.
 
 ## In progress
-- M1, one number, one role: built. Next: the owner runs 0006, then `npm test` on the
-  Supabase project, then merge.
+- M1, one number, one role: 0006 is on the Supabase project and all tests pass. Next:
+  merge pull request #11 (with the owner's yes), then check the live site.
 - M1, people and logins is live. The owner tried it on 2026-12-23 and found the shared
   number above.
 - M1 step 4 (customers and rates) is live. Waiting for the owner's click-through
@@ -332,7 +336,7 @@ Last updated: 2026-12-23
 
 ## Session log (newest first)
 - 2026-12-23: The owner found that one number can be the owner's and a customer's in one
-  shop. Built 0006 (D43). Pull request opened.
+  shop. Built 0006 (D43), pull request #11. The owner ran 0006; `npm test` 236/236.
 - 2026-12-23: Pull request #9 merged (and #8 with it); live by itself (version
   09565363) and checked live.
 - 2026-12-19: 0005 is on the Supabase project; `npm test` 219/219, the same rows
