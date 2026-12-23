@@ -8,7 +8,6 @@ import {
   CUSTOMER_ADDRESS_MAX,
   CUSTOMER_NAME_MAX,
   isCustomerType,
-  tidyPhone,
 } from "@/lib/customers";
 import { message, type FormState, type Message } from "@/lib/form-state";
 import {
@@ -16,6 +15,7 @@ import {
   isMigrationMissing,
   migrationMissing,
 } from "@/lib/migrations";
+import { tidyPhone } from "@/lib/phones";
 import { requireShop } from "@/lib/shop-context";
 import { createClient } from "@/lib/supabase/server";
 import { tidyText } from "@/lib/text";

@@ -3,18 +3,19 @@
 import { useActionState } from "react";
 
 import { Bi } from "@/components/bi";
+import { PasswordField } from "@/components/password-field";
 import { Button, Field, Notice } from "@/components/ui";
 
 import { signIn, type LoginError, type LoginState } from "./actions";
 
 const errorText: Record<LoginError, { hi: string; en: string }> = {
   missing: {
-    hi: "ईमेल और पासवर्ड दोनों भरें।",
-    en: "Enter both email and password.",
+    hi: "मोबाइल नंबर (या ईमेल) और पासवर्ड दोनों भरें।",
+    en: "Enter your mobile number (or email) and your password.",
   },
   invalid: {
-    hi: "ईमेल या पासवर्ड सही नहीं है।",
-    en: "Email or password is not correct.",
+    hi: "नंबर, ईमेल या पासवर्ड सही नहीं है।",
+    en: "The number, email or password is not correct.",
   },
   rate_limited: {
     hi: "बहुत बार कोशिश हुई। कुछ मिनट बाद फिर कोशिश करें।",
@@ -26,7 +27,7 @@ const errorText: Record<LoginError, { hi: string; en: string }> = {
   },
 };
 
-const initialState: LoginState = { error: null, email: "" };
+const initialState: LoginState = { error: null, login: "" };
 
 export function LoginForm({ next }: { next: string | null }) {
   const [state, formAction, pending] = useActionState(signIn, initialState);
@@ -46,22 +47,20 @@ export function LoginForm({ next }: { next: string | null }) {
       )}
 
       <Field
-        id="email"
-        name="email"
-        type="email"
-        label={<Bi hi="ईमेल" en="Email" />}
-        defaultValue={state.email}
-        autoComplete="email"
+        id="login"
+        name="login"
+        label={<Bi hi="मोबाइल नंबर या ईमेल" en="Mobile number or email" />}
+        defaultValue={state.login}
+        autoComplete="username"
         inputMode="email"
         autoCapitalize="none"
         spellCheck={false}
         required
       />
 
-      <Field
+      <PasswordField
         id="password"
         name="password"
-        type="password"
         label={<Bi hi="पासवर्ड" en="Password" />}
         autoComplete="current-password"
         required

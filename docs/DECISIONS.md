@@ -81,10 +81,14 @@ Add new entries at the bottom with a date and a one-line reason.
   created by us and public sign-up is off in Supabase. Reason: Supabase's built-in
   mailer sends only ~2 emails/hour, so emailed login links need our own SMTP first.
   Customer login (O3) is decided separately in M1.
+  Changed 2026-12-16: how people get a login is now D40. Public sign-up turned out
+  to be still on in the Supabase project; nothing in the app needs it, so the owner
+  switches it off.
 - D26 PROPOSED 2026-11-10: Migration 0002 adds two super-admin functions:
   admin_list_members (a shop's people with emails) and admin_set_member (give an
   existing login a role in a shop). Functions only; no table or policy changes.
   Reason: the app cannot read auth.users, and the secret key stays out of the app.
+  Since D40 the app no longer uses them; a later migration can remove them.
 
 ## Product scope (owner's answers, 2026-11-10)
 - D27 CONFIRMED 2026-11-10 (closes O3): Customers log in by opening the shop's
@@ -175,6 +179,40 @@ Add new entries at the bottom with a date and a one-line reason.
   first (docs/PILOT.md). The tables allow more lists later.
   Reason: PRICING.md sells separate lists from Growth up, and rates change often, so
   they must be quick and hard to get wrong.
+
+## People and logins (M1)
+- D40 PROPOSED 2026-12-16: People and their logins are managed in the app
+  (migration 0005); nobody opens Supabase for it. The owner asked for this on
+  2026-12-16.
+  Who manages whom: super admin everyone in every shop, a shop's owner the staff
+  and delivery boys of that shop, everyone else nobody. Nobody changes their own
+  role. A shop's owner cannot give a new password to someone whose login also
+  works in another shop.
+  How: the admin enters a name, a mobile number (or an email) and the role. The app
+  makes a secret link to send on WhatsApp; the person opens it and chooses a
+  password that nobody else knows. A link works once, for 7 days (1 day for a new
+  password), and a new link ends the old one. They log in with the mobile number.
+  Password forgotten: the same way, a new link. People who leave are switched off,
+  not deleted. Staff and delivery logins count against the plan, invited people too.
+  Good to know: switching someone off works at once (a lost phone, for example). A
+  new password logs the other phones out within an hour. One login can work in two
+  shops, and then whoever knows its password can open both.
+  Reason: it works like the customers' WhatsApp link (D27), costs no SMS, and many
+  delivery boys have no email.
+- D41 PROPOSED 2026-12-16: Logins are made by functions inside the database that
+  check who is asking, not by the app with Supabase's secret key.
+  Reason: that key opens every shop's data, so it stays out of the app and out of
+  Cloudflare (D23, D32). Supabase's own login by phone needs a paid SMS service, so
+  a number is kept as the login `<number>@mobile.invalid`, an address that cannot
+  exist; people only ever see the number.
+  Risk: the functions write to Supabase's own login tables, which Supabase may
+  change one day. `npm test` makes such a login and uses it on the real project, so
+  it shows; logins that exist already would keep working.
+- D42 PROPOSED 2026-12-16, NOT DONE, needs the owner's yes because it changes a rule
+  of 0001: only super admin may write to `memberships` directly. Today a shop's
+  owner may too, so somebody with programming skills could give themselves more
+  logins than the plan allows, or make a second owner, in their own shop. They
+  cannot reach another shop. The app does not need the rule since D40.
 
 ## Open decisions
 - O1 Brand name (short, Hindi, easy to say on the phone)

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 
+import { MigrationNotice } from "@/components/migration-notice";
 import { SHOP_MANAGER_ROLES } from "@/lib/auth/roles";
 import { isMigrationMissing, PRODUCTS_MIGRATION } from "@/lib/migrations";
 import { PRODUCT_COLUMNS } from "@/lib/products";
 import { requireShop } from "@/lib/shop-context";
 import { createClient } from "@/lib/supabase/server";
 
-import { MigrationNotice } from "../_components/migration-notice";
 import { ProductList } from "./_components/product-list";
 
 export const metadata: Metadata = { title: "Products" };

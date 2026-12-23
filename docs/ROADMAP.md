@@ -24,6 +24,9 @@ after each step. Items marked "(suggested)" were proposed by Claude on
 - [ ] Shop-owner app at app.<domain> for owners, staff and delivery boys:
       phone-first layout, bottom navigation, icons, loading and empty states
       (UI/UX pass; D28)
+- [ ] People and logins in the app: super admin for everyone, a shop's owner for
+      staff and delivery boys; they join by WhatsApp link and log in with their
+      mobile number (asked for by the owner on 2026-12-16; D40)
 - [ ] Installable app (PWA): app icon, add to home screen, quick on slow data (D8)
 - [ ] First-run checklist for a new shop: add products, customers and prices,
       then share the store link (suggested)
@@ -31,8 +34,8 @@ after each step. Items marked "(suggested)" were proposed by Claude on
       tick after the owner's click-through)
 - [ ] Product photos, small enough for slow data
 - [ ] Customers: name, phone, address, type (retailer / household), price list
-      (built 2026-12-16; tick after the owner's click-through)
-- [ ] Price lists: wholesale and retail prices per product (built 2026-12-16; tick
+      (live 2026-12-16; tick after the owner's click-through)
+- [ ] Price lists: wholesale and retail prices per product (live 2026-12-16; tick
       after the owner's click-through)
 - [ ] Customer storefront: browse, add to order, place order
 - [ ] Customer login by WhatsApp link, no OTP: the shop's link or a personal link;
@@ -70,7 +73,8 @@ after each step. Items marked "(suggested)" were proposed by Claude on
 - [ ] Write the case study: time saved, missed orders, credit recovered
 
 ## M4 Plans, theming and website add-on
-- [ ] Plan limits enforced from the plans table (customers, delivery logins, messages)
+- [ ] Plan limits enforced from the plans table (customers, messages; staff and
+      delivery logins are enforced since D40)
 - [ ] Trial expiry, grace period, read-only mode when unpaid
 - [ ] Coupons and sales in super admin
 - [ ] Tenant theme editor: colours, logo, font pair, layout preset

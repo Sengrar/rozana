@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { MigrationNotice } from "@/components/migration-notice";
 import { SHOP_MANAGER_ROLES } from "@/lib/auth/roles";
 import { CUSTOMERS_MIGRATION } from "@/lib/migrations";
 import { loadPriceLists } from "@/lib/price-lists";
@@ -7,7 +8,6 @@ import { RATED_PRODUCT_COLUMNS } from "@/lib/rates";
 import { requireShop } from "@/lib/shop-context";
 import { createClient } from "@/lib/supabase/server";
 
-import { MigrationNotice } from "../../_components/migration-notice";
 import { RatePage } from "./_components/rate-page";
 
 export const metadata: Metadata = { title: "Rate list" };

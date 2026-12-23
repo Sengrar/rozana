@@ -1,6 +1,7 @@
-import { Bi } from "@/components/bi";
-import { Notice } from "@/components/ui";
 import { migrationMissing } from "@/lib/migrations";
+
+import { Bi } from "./bi";
+import { Notice } from "./ui";
 
 /** Shown instead of a screen whose database tables do not exist yet. */
 export function MigrationNotice({ file }: { file: string }) {

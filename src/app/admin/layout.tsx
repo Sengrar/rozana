@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Bi } from "@/components/bi";
 import { SignOutButton } from "@/components/sign-out-button";
+import { loginLabel } from "@/lib/auth/logins";
 import { requirePlatformAdmin } from "@/lib/auth/viewer";
 import { APP_NAME } from "@/lib/brand";
 import { siteUrl } from "@/lib/hosts";
@@ -26,13 +27,27 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           <Link href="/admin" className="block text-xl font-bold">
             <Bi hi="सुपर एडमिन" en="Super admin" />
           </Link>
+          <nav className="flex gap-6">
+            <Link
+              href="/admin"
+              className="inline-flex min-h-12 items-center text-action underline"
+            >
+              <Bi hi="दुकानें" en="Shops" />
+            </Link>
+            <Link
+              href="/admin/people"
+              className="inline-flex min-h-12 items-center text-action underline"
+            >
+              <Bi hi="लोग" en="People" />
+            </Link>
+          </nav>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/account"
             className="inline-flex min-h-12 items-center text-sm break-all text-ink-muted underline"
           >
-            {viewer.email}
+            {loginLabel(viewer.login)}
           </Link>
           <SignOutButton />
         </div>

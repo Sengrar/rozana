@@ -19,8 +19,8 @@ export const roleLabels: Record<
   { hi: string; en: string }
 > = {
   super_admin: { hi: "सुपर एडमिन", en: "Super admin" },
-  merchant_admin: { hi: "दुकान एडमिन", en: "Merchant admin" },
-  merchant_staff: { hi: "दुकान स्टाफ़", en: "Merchant staff" },
+  merchant_admin: { hi: "मालिक", en: "Owner (admin)" },
+  merchant_staff: { hi: "स्टाफ़", en: "Staff" },
   delivery: { hi: "डिलीवरी", en: "Delivery" },
   customer: { hi: "ग्राहक", en: "Customer" },
 };
@@ -51,3 +51,6 @@ export const SHOP_MANAGER_ROLES: ShopRole[] = [
   "merchant_staff",
   "support",
 ];
+
+/** Roles that manage the shop's people and their logins. */
+export const PEOPLE_MANAGER_ROLES: ShopRole[] = ["merchant_admin", "support"];
