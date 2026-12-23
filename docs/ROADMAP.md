@@ -26,7 +26,8 @@ after each step. Items marked "(suggested)" were proposed by Claude on
       (UI/UX pass; D28)
 - [ ] People and logins in the app: super admin for everyone, a shop's owner for
       staff and delivery boys; they join by WhatsApp link and log in with their
-      mobile number (asked for by the owner on 2026-12-16; D40)
+      mobile number (asked for by the owner on 2026-12-16; D40; live 2026-12-23,
+      tick after the owner's click-through)
 - [ ] Installable app (PWA): app icon, add to home screen, quick on slow data (D8)
 - [ ] First-run checklist for a new shop: add products, customers and prices,
       then share the store link (suggested)

@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-12-19
+Last updated: 2026-12-23
 
 ## Done
 - Research, pricing, go-to-market proposals (docs/)
@@ -183,8 +183,8 @@ Last updated: 2026-12-19
   - Not checked: the screens with a real login, and a real phone with its number
     keyboard.
 
-- M1, people and logins (built 2026-12-16; not live yet: waits for the merge of pull
-  request #9; D40, D41). Asked for by the owner: no more Supabase for adding someone.
+- M1, people and logins (merged as pull request #9, LIVE since 2026-12-23, version
+  09565363; D40, D41). Asked for by the owner: no more Supabase for adding someone.
   - supabase/migrations/0005_people_and_logins.sql: a table `people` with row-level
     security, and functions that make and change logins after checking who is
     asking. No change to the tables or policies of 0001 to 0004. The owner ran it on
@@ -216,15 +216,22 @@ Last updated: 2026-12-19
   - Checked on the Supabase project on 2026-12-19: every part of 0005 is there and
     closed to visitors; `npm test` 219/219 (179 local, 40 on the project); the same
     rows and logins before and after, no test data left.
-  - Not checked: a real phone, the live site.
+  - Checked live on 2026-12-23: home, login (5 loads in a row, no Error 1102), all shop,
+    people and admin pages ask for login, both shops' storefronts, 404s, the install
+    file and icons, every script file loads, and the secret key is in none of them. A
+    made-up link says it does not work. With a test shop in the Supabase project
+    (deleted afterwards): an invitation opens with the shop, the person and the role,
+    looking at it does not use it up, and a new link ends the old one.
+  - Not checked: the screens with a real login, and a real phone.
 
 - Deploys are automatic since 2026-12-15 (D37): the owner connected Cloudflare to
   GitHub, and a merge to `main` is live about four minutes later. First used for
   pull request #5.
 
 ## In progress
-- M1, people and logins: built, 0005 is on the Supabase project and all tests pass.
-  Next: merge pull request #9 (with the owner's yes), then check the live site.
+- M1, people and logins is live. Waiting for the owner's click-through with a real
+  login: add someone with a second mobile number, open the link on another phone,
+  choose a password, and log in there.
 - M1 step 4 (customers and rates) is live. Waiting for the owner's click-through
   with a real login: add products, fill in rates, add a shop and a household.
 - M1 step 3 (products) is live. Waiting for the owner's click-through with a real
@@ -241,7 +248,7 @@ Last updated: 2026-12-19
 
 ## Blockers / open questions for the owner
 - Switch off public sign-up in Supabase (Authentication > Sign In / Providers >
-  "Allow new users to sign up"). It was still on when read on 2026-12-19. Anyone who
+  "Allow new users to sign up"). It was still on when read on 2026-12-23. Anyone who
   knows the public address and key can make a login there; such a login sees no
   shop, but nothing in the app needs it.
 - Yes or no on D42: only super admin may write to the memberships table directly.
@@ -278,7 +285,7 @@ Last updated: 2026-12-19
   localhost. The live site uses the development Supabase project for now.
 - Friend's access: their GitHub username (for a write-access invite to the
   repo) and a Supabase organisation invite (CONTRIBUTING.md, "Access"). A login for
-  the app can be made in the app once people and logins is live.
+  the app is made in the app: a shop's People and logins.
 - The repository is public, so docs/ (pricing, go-to-market, research,
   decisions) is readable by anyone. Make it private before it matters:
   `gh repo edit Sengrar/rozana --visibility private --accept-visibility-change-consequences`.
@@ -286,9 +293,9 @@ Last updated: 2026-12-19
   anyone: whatever reaches main now goes live by itself.
 - Log in again at http://app.localhost:3000/login: logins are per address, so the
   old localhost:3000 login does not carry over.
-- Both logins looked like super admin. Once people and logins is live, Super admin >
-  People shows who is one. Remove the second one if needed, then confirm a non-admin
-  lands on "My account".
+- Both logins are super admin: Super admin > People shows it. Remove the second one if
+  it should not be. To try the app as a shop's owner, staff or delivery boy, add a
+  person with another mobile number.
 - Open http://<your-shop>.localhost:3000 for a shop you created, to see its
   storefront placeholder.
 - A domain on Cloudflare is needed for shop subdomains (docs/DEPLOY.md, "Adding
@@ -308,6 +315,8 @@ Last updated: 2026-12-19
   yes or no.
 
 ## Session log (newest first)
+- 2026-12-23: Pull request #9 merged (and #8 with it); live by itself (version
+  09565363) and checked live.
 - 2026-12-19: 0005 is on the Supabase project; `npm test` 219/219, the same rows
   before and after. Waiting for the owner's yes to merge pull request #9.
 - 2026-12-17: Changing your own password now also works on a phone that logged in
