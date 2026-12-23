@@ -367,6 +367,7 @@ describe("who may manage whom", () => {
       ["sync_people($1)", [SHOP_A]],
       ["check_login_limit($1, 'delivery', null)", [SHOP_A]],
       ["person_to_manage($1)", [boy.id]],
+      ["check_person_number($1, '9876543210')", [SHOP_A]],
     ];
     for (const who of [owner, superAdmin, "visitor"] as Who[]) {
       for (const [call, params] of blocks) {

@@ -213,6 +213,13 @@ Add new entries at the bottom with a date and a one-line reason.
   owner may too, so somebody with programming skills could give themselves more
   logins than the plan allows, or make a second owner, in their own shop. They
   cannot reach another shop. The app does not need the rule since D40.
+- D43 DECIDED by the owner 2026-12-23: in one shop, a mobile number cannot be both the
+  owner's and a customer's (migration 0006, checked in the database).
+  PROPOSED with it: the same for staff and delivery boys, because a number is also the
+  login, and a login has one role per shop.
+  Who is switched off does not count, so a delivery boy who left can become a customer.
+  Someone who works in the shop and also buys there: enter them as a customer without a
+  number. The same number may be a customer in one shop and work in another.
 
 ## Open decisions
 - O1 Brand name (short, Hindi, easy to say on the phone)
