@@ -127,6 +127,20 @@ async function explain(
       `You already have a customer named “${typedName}”. If this is someone else, add a mobile number or an address.`,
     );
   }
+  if (error.code === "RZ008") {
+    // Staff cannot read the list of people, so they get no name.
+    const supabase = await createClient();
+    const { data: worker } = await supabase
+      .from("people")
+      .select("name")
+      .eq("tenant_id", shopId)
+      .eq("phone", phone ?? "")
+      .maybeSingle();
+    return message(
+      `यह नंबर ${worker ? `“${worker.name}”` : "किसी ऐसे व्यक्ति"} का है, जो इस दुकान में काम करते हैं। एक दुकान में एक नंबर या तो काम करने वाले का होता है या ग्राहक का। दूसरा नंबर लिखें, या ख़ाली छोड़ दें।`,
+      `This number belongs to ${worker ? `“${worker.name}”,` : "someone"} who works in this shop. In one shop a number is either a worker's or a customer's. Use another number, or leave it empty.`,
+    );
+  }
   if (error.code === "23503") {
     return message(
       "वह रेट लिस्ट नहीं मिली। पेज दोबारा खोलकर रेट चुनें।",

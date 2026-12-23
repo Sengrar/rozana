@@ -81,7 +81,7 @@ your own Supabase project.
 ## Database changes
 
 - Add the next numbered file in `supabase/migrations/` (for example
-  `0006_orders.sql`). Never edit a file that has already been run.
+  `0007_orders.sql`). Never edit a file that has already been run.
 - Every tenant table gets `tenant_id` and row-level security policies. Test
   every role in `tests/db` (see `tests/db/customers-and-rates.test.ts`), and keep
   `tests/rls` proving that one shop cannot read another's rows.

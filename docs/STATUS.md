@@ -224,14 +224,30 @@ Last updated: 2026-12-23
     looking at it does not use it up, and a new link ends the old one.
   - Not checked: the screens with a real login, and a real phone.
 
+- M1, one number, one role (built 2026-12-23; not live: 0006 has to be run first; D43).
+  The owner found while testing that one number could be the owner's and a customer's in
+  the same shop.
+  - supabase/migrations/0006_one_number_one_role.sql: functions and two triggers, and
+    set_person_active of 0005 is replaced. No change to columns or policies.
+  - Adding, changing or switching on a customer or a person is refused when the number
+    is on the other list, in Hindi and English, with the name of who has it. Staff get
+    no name, because they cannot see the list of people.
+  - Numbers on both lists already stay until one of the two is saved. The owner's shop
+    has one: its owner is also a customer.
+  - Checked: all 236 tests against a local stand-in for Supabase (195 of them need no
+    project); 21 ways of weakening 0006 were all caught. On the stand-in, 375 px wide:
+    both directions, switching on, a number already on both lists, owner and staff.
+  - Not checked: the Supabase project (after 0006 is run), the live site.
+
 - Deploys are automatic since 2026-12-15 (D37): the owner connected Cloudflare to
   GitHub, and a merge to `main` is live about four minutes later. First used for
   pull request #5.
 
 ## In progress
-- M1, people and logins is live. Waiting for the owner's click-through with a real
-  login: add someone with a second mobile number, open the link on another phone,
-  choose a password, and log in there.
+- M1, one number, one role: built. Next: the owner runs 0006, then `npm test` on the
+  Supabase project, then merge.
+- M1, people and logins is live. The owner tried it on 2026-12-23 and found the shared
+  number above.
 - M1 step 4 (customers and rates) is live. Waiting for the owner's click-through
   with a real login: add products, fill in rates, add a shop and a household.
 - M1 step 3 (products) is live. Waiting for the owner's click-through with a real
@@ -311,10 +327,12 @@ Last updated: 2026-12-23
   agent (set `agentRules: false` in next.config.ts to stop it).
 - Pilot bakery facts not collected yet (docs/PILOT.md). Needed before M1 steps
   5-6, and to confirm the unit list in D35.
-- Other PROPOSED items in docs/DECISIONS.md (D19-D26, D31-D36, D38-D42) need a
+- Other PROPOSED items in docs/DECISIONS.md (D19-D26, D31-D36, D38-D43) need a
   yes or no.
 
 ## Session log (newest first)
+- 2026-12-23: The owner found that one number can be the owner's and a customer's in one
+  shop. Built 0006 (D43). Pull request opened.
 - 2026-12-23: Pull request #9 merged (and #8 with it); live by itself (version
   09565363) and checked live.
 - 2026-12-19: 0005 is on the Supabase project; `npm test` 219/219, the same rows

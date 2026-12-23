@@ -37,7 +37,7 @@ export const PERSON_NAME_MAX = 80;
 
 type DatabaseError = { code: string; message: string; details?: string | null };
 
-/** Turns an error of the 0005 functions into words people can act on. */
+/** Turns an error of the 0005 and 0006 functions into words people can act on. */
 export function explainPeopleError(error: DatabaseError): Message {
   switch (error.code) {
     case "RZ001": {
@@ -73,6 +73,13 @@ export function explainPeopleError(error: DatabaseError): Message {
         "इस नंबर या ईमेल से पहले से कोई लॉग इन करता है।",
         "Someone already logs in with this number or email.",
       );
+    case "RZ008": {
+      const name = error.details ? `“${error.details}”` : "";
+      return message(
+        `यह नंबर इस दुकान के ग्राहक ${name} का है। एक दुकान में एक नंबर या तो काम करने वाले का होता है या ग्राहक का। दूसरा नंबर लिखें, या पहले ग्राहक से यह नंबर हटाएँ।`,
+        `This number belongs to ${name || "someone"}, a customer of this shop. In one shop a number is either a worker's or a customer's. Use another number, or first take it off the customer.`,
+      );
+    }
     case "42501":
       return message(
         "आपको यह बदलने की अनुमति नहीं है।",

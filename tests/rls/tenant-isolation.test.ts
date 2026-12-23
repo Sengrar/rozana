@@ -881,6 +881,53 @@ describe("people and their logins", () => {
     expect((await phone.from("products").select("id")).data).toEqual([]);
   });
 
+  it("cannot also be a customer of the shop with the same number", async () => {
+    const { db, tenantId } = people.A;
+    const lists = await db.rpc("ensure_price_lists", { p_tenant: tenantId });
+    const newCustomer = (phone: string) =>
+      db.from("customers").insert({
+        tenant_id: tenantId,
+        name: `${RUN}customer ${phone}`,
+        phone,
+        type: "household",
+        price_list_id: lists.data?.[0].id ?? "",
+      });
+    const newPerson = (phone: string) =>
+      db.rpc("add_person", {
+        p_tenant: tenantId,
+        p_name: `${RUN}sonu`,
+        p_phone: phone,
+        p_email: null,
+        p_role: "delivery",
+      });
+
+    // Shop A's own customer, from the tests above.
+    const taken = await newPerson("9000000001");
+    expect(
+      taken.error,
+      "Run supabase/migrations/0006_one_number_one_role.sql in Supabase's SQL Editor.",
+    ).toMatchObject({ code: "RZ008", details: "RLS test customer A" });
+
+    // Both at the same moment, from two phones: only one gets the number.
+    const both = await Promise.all([
+      newCustomer("9000000003"),
+      newPerson("9000000003"),
+    ]);
+    expect(both.map(({ error }) => error?.code ?? "saved").sort()).toEqual([
+      "RZ008",
+      "saved",
+    ]);
+
+    // Raju is switched off by now, so his number is free for a customer. Then
+    // he cannot be switched on again.
+    expect((await newCustomer(raju.phone)).error).toBeNull();
+    const on = await db.rpc("set_person_active", {
+      p_person: personId,
+      p_active: true,
+    });
+    expect(on.error?.code).toBe(both[1].error ? "RZ008" : "RZ001");
+  });
+
   it("are hidden from a visitor who is not logged in", async () => {
     expect((await visitor.from("people").select("id")).data ?? []).toEqual([]);
     const list = await visitor.rpc("list_people", {
