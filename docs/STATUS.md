@@ -224,7 +224,8 @@ Last updated: 2026-12-23
     looking at it does not use it up, and a new link ends the old one.
   - Not checked: the screens with a real login, and a real phone.
 
-- M1, one number, one role (built 2026-12-23; not live yet: waits for the merge; D43).
+- M1, one number, one role (built 2026-12-23; LIVE since 2026-12-23, version b9e6a99d;
+  D43).
   The owner found while testing that one number could be the owner's and a customer's in
   the same shop.
   - supabase/migrations/0006_one_number_one_role.sql: functions and two triggers, and
@@ -241,15 +242,17 @@ Last updated: 2026-12-23
   - Checked on the Supabase project on 2026-12-23: all 236 tests (41 of them there), also
     with the same number added to both lists at the same moment; the same rows and
     logins before and after.
-  - Not checked: the live site.
+  - Checked on the live site as a visitor: 44 of 44, and a test invitation 10 of 10
+    (then deleted); the same rows and logins before and after.
+  - Not checked: the new messages on the live site, because they are behind the login.
 
 - Deploys are automatic since 2026-12-15 (D37): the owner connected Cloudflare to
   GitHub, and a merge to `main` is live about four minutes later. First used for
   pull request #5.
 
 ## In progress
-- M1, one number, one role: 0006 is on the Supabase project and all tests pass. Next:
-  merge pull request #11 (with the owner's yes), then check the live site.
+- M1, one number, one role is live. Waiting for the owner: take the shop owner's number
+  off the customer who has the same one, or switch that customer off.
 - M1, people and logins is live. The owner tried it on 2026-12-23 and found the shared
   number above.
 - M1 step 4 (customers and rates) is live. Waiting for the owner's click-through
@@ -335,6 +338,8 @@ Last updated: 2026-12-23
   yes or no.
 
 ## Session log (newest first)
+- 2026-12-23: Pull request #11 merged (and #10 with it); live by itself (version
+  b9e6a99d) and checked live.
 - 2026-12-23: The owner found that one number can be the owner's and a customer's in one
   shop. Built 0006 (D43), pull request #11. The owner ran 0006; `npm test` 236/236.
 - 2026-12-23: Pull request #9 merged (and #8 with it); live by itself (version
